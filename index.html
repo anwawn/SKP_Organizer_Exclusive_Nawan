@@ -1523,7 +1523,35 @@
             return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
         }
 
-        function renderPhotoPreview() {
+        let previewRenderId = 0;
+
+        async function makeTinyThumbnail(file, size = 128) {
+            const loaded = await loadImageSafe(file, size * 2);
+            if (!loaded || !loaded.width || !loaded.height) return null;
+            try {
+                const c = document.createElement('canvas');
+                c.width = size;
+                c.height = size;
+                const cctx = c.getContext('2d', { alpha: false });
+                const scale = Math.max(size / loaded.width, size / loaded.height);
+                const sw = loaded.width * scale;
+                const sh = loaded.height * scale;
+                cctx.fillStyle = '#1e293b';
+                cctx.fillRect(0, 0, size, size);
+                cctx.drawImage(loaded.source, (size - sw) / 2, (size - sh) / 2, sw, sh);
+                const url = c.toDataURL('image/jpeg', 0.65);
+                c.width = 0;
+                c.height = 0;
+                return url;
+            } catch {
+                return null;
+            } finally {
+                loaded.cleanup();
+            }
+        }
+
+        async function renderPhotoPreview() {
+            const myId = ++previewRenderId;
             revokePreviewUrls();
             dom.previewStrip.innerHTML = '';
             const files = Array.from(dom.photos.files || []);
@@ -1535,22 +1563,14 @@
 
             const totalBytes = files.reduce((sum, f) => sum + (f.size || 0), 0);
             const maxThumbs = 6;
-            files.slice(0, maxThumbs).forEach((file, idx) => {
+            const slice = files.slice(0, maxThumbs);
+
+            const thumbWraps = slice.map((file, idx) => {
                 const wrap = document.createElement('div');
                 wrap.className = 'preview-thumb';
                 wrap.style.animationDelay = `${Math.min(idx * 45, 220)}ms`;
-                const img = document.createElement('img');
-                img.alt = file.name;
-                img.loading = 'lazy';
-                img.decoding = 'async';
-                const url = URL.createObjectURL(file);
-                previewObjectUrls.push(url);
-                img.src = url;
-                img.onerror = () => {
-                    wrap.innerHTML = '<span style="display:flex;align-items:center;justify-content:center;height:100%;font-size:0.65rem;color:#fca5a5;padding:4px;text-align:center;">Gagal</span>';
-                };
-                wrap.appendChild(img);
                 dom.previewStrip.appendChild(wrap);
+                return wrap;
             });
 
             if (files.length > maxThumbs) {
@@ -1563,6 +1583,23 @@
             dom.previewSummary.textContent = `${files.length} foto • ${formatBytes(totalBytes)}`;
             dom.previewStrip.classList.add('has-files');
             dom.previewInfo.classList.add('has-files');
+
+            // Decode thumbnails sequentially at tiny 128x128 size to prevent iOS Safari OOM crashes
+            for (let i = 0; i < slice.length; i++) {
+                if (myId !== previewRenderId) return;
+                const dataUrl = await makeTinyThumbnail(slice[i], 128);
+                if (myId !== previewRenderId) return;
+                const wrap = thumbWraps[i];
+                if (dataUrl) {
+                    const img = document.createElement('img');
+                    img.alt = slice[i].name;
+                    img.src = dataUrl;
+                    wrap.appendChild(img);
+                } else {
+                    wrap.innerHTML = '<span style="display:flex;align-items:center;justify-content:center;height:100%;font-size:0.65rem;color:#fca5a5;padding:4px;text-align:center;">Gagal</span>';
+                }
+                await yieldFrame();
+            }
         }
 
         dom.photos.addEventListener('change', () => {
@@ -2120,11 +2157,110 @@
             });
         }
 
-        // ====== Safe Image Loading (handles errors, EXIF rotation, low RAM) ======
-        async function loadImageSafe(file) {
+        // ====== Ultra-low-RAM Image Dimension Reader & Safe Loader ======
+        async function getImageDimensionsFast(file) {
+            try {
+                if (!file.type || file.type === 'image/jpeg' || file.type === 'image/jpg') {
+                    const slice = file.slice(0, 128 * 1024);
+                    const buffer = await slice.arrayBuffer();
+                    const view = new DataView(buffer);
+                    if (view.byteLength >= 4 && view.getUint16(0, false) === 0xFFD8) {
+                        let offset = 2;
+                        let orientation = 1;
+                        while (offset + 4 <= view.byteLength) {
+                            const marker = view.getUint16(offset, false);
+                            offset += 2;
+                            if (marker === 0xFFDA || marker === 0xFFD9) break;
+                            if (offset + 2 > view.byteLength) break;
+                            const size = view.getUint16(offset, false);
+                            if (size < 2 || offset + size > view.byteLength) break;
+
+                            if (marker === 0xFFE1) {
+                                const exif = parseExifApp1(view, offset + 2, size - 2);
+                                if (exif && exif.orientation) orientation = exif.orientation;
+                            } else if (
+                                (marker >= 0xFFC0 && marker <= 0xFFC3) ||
+                                (marker >= 0xFFC5 && marker <= 0xFFC7) ||
+                                (marker >= 0xFFC9 && marker <= 0xFFCB) ||
+                                (marker >= 0xFFCD && marker <= 0xFFCF)
+                            ) {
+                                if (offset + 7 <= view.byteLength) {
+                                    const h = view.getUint16(offset + 3, false);
+                                    const w = view.getUint16(offset + 5, false);
+                                    if (w > 0 && h > 0) {
+                                        const rotated = orientation >= 5 && orientation <= 8;
+                                        return { width: rotated ? h : w, height: rotated ? w : h, orientation };
+                                    }
+                                }
+                                break;
+                            }
+                            offset += size;
+                        }
+                    }
+                }
+            } catch { /* fall through */ }
+
+            const loaded = await loadImageSafe(file, 256);
+            if (!loaded || loaded.width <= 0 || loaded.height <= 0) return null;
+            const dims = { width: loaded.width, height: loaded.height, orientation: 1 };
+            loaded.cleanup();
+            return dims;
+        }
+
+        function downscaleSourceToCanvas(source, srcW, srcH, maxEdge) {
+            const scale = maxEdge / Math.max(srcW, srcH);
+            const dw = Math.max(1, Math.round(srcW * scale));
+            const dh = Math.max(1, Math.round(srcH * scale));
+            const tmp = document.createElement('canvas');
+            tmp.width = dw;
+            tmp.height = dh;
+            const tctx = tmp.getContext('2d', { alpha: false });
+            tctx.fillStyle = '#ffffff';
+            tctx.fillRect(0, 0, dw, dh);
+            tctx.drawImage(source, 0, 0, dw, dh);
+            return {
+                source: tmp,
+                width: dw,
+                height: dh,
+                cleanup: () => { tmp.width = 0; tmp.height = 0; }
+            };
+        }
+
+        // ====== Safe Image Loading (handles errors, EXIF rotation, ultra-low RAM) ======
+        async function loadImageSafe(file, maxEdge = 1600, knownDims = null) {
             if (typeof createImageBitmap === 'function') {
+                if (maxEdge > 0 && knownDims && Math.max(knownDims.width, knownDims.height) > maxEdge) {
+                    const scale = maxEdge / Math.max(knownDims.width, knownDims.height);
+                    const reqW = Math.max(1, Math.round(knownDims.width * scale));
+                    const reqH = Math.max(1, Math.round(knownDims.height * scale));
+                    try {
+                        const bmp = await createImageBitmap(file, {
+                            imageOrientation: 'from-image',
+                            resizeWidth: reqW,
+                            resizeHeight: reqH,
+                            resizeQuality: 'medium'
+                        });
+                        const expectedRatio = knownDims.width / knownDims.height;
+                        const actualRatio = bmp.width / bmp.height;
+                        if (bmp.width > 0 && bmp.height > 0 && Math.abs(actualRatio - expectedRatio) < 0.25) {
+                            return {
+                                source: bmp,
+                                width: bmp.width,
+                                height: bmp.height,
+                                cleanup: () => { try { bmp.close(); } catch { /* ignore */ } }
+                            };
+                        }
+                        bmp.close();
+                    } catch { /* fall through */ }
+                }
+
                 try {
                     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+                    if (maxEdge > 0 && Math.max(bmp.width, bmp.height) > maxEdge) {
+                        const scaled = downscaleSourceToCanvas(bmp, bmp.width, bmp.height, maxEdge);
+                        try { bmp.close(); } catch { /* ignore */ }
+                        return scaled;
+                    }
                     return {
                         source: bmp,
                         width: bmp.width,
@@ -2147,12 +2283,13 @@
                 img.onload = () => {
                     clearTimeout(timeout);
                     URL.revokeObjectURL(url);
-                    resolve({
-                        source: img,
-                        width: img.naturalWidth || img.width,
-                        height: img.naturalHeight || img.height,
-                        cleanup: () => {}
-                    });
+                    const w = img.naturalWidth || img.width;
+                    const h = img.naturalHeight || img.height;
+                    if (maxEdge > 0 && Math.max(w, h) > maxEdge) {
+                        resolve(downscaleSourceToCanvas(img, w, h, maxEdge));
+                    } else {
+                        resolve({ source: img, width: w, height: h, cleanup: () => {} });
+                    }
                 };
                 img.onerror = () => {
                     clearTimeout(timeout);
@@ -2229,58 +2366,37 @@
             const A3_WIDTH = 1754;
             const A3_HEIGHT = 2480;
             const MARGIN = 60;
-
-            canvas.width = A3_WIDTH;
-            canvas.height = A3_HEIGHT;
-
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, A3_WIDTH, A3_HEIGHT);
-
-            // MEMUAT GAMBAR KOP MURNI SECARA OTOMATIS (Cached + Timeout)
-            const kopImg = await loadKopImage();
-            let kopHeight = 0;
-            if (kopImg && kopImg.width > 0) {
-                kopHeight = Math.floor(A3_WIDTH * (kopImg.height / kopImg.width));
-                ctx.drawImage(kopImg, 0, 0, A3_WIDTH, kopHeight);
-            } else {
-                showToast('KOP laporan tidak termuat; laporan tetap disusun tanpa KOP.', 'warning', 3500);
-            }
-
-            // WATERMARK (Di tengah bawah dokumen)
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = 'italic 24px "Poppins", "Segoe UI", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Daily Activity Report Organizer, develop by : @anwawn | 2K26', A3_WIDTH / 2, A3_HEIGHT - 40);
-            ctx.textAlign = 'left';
-
-            // KALKULASI RUANG KANVAS DINAMIS: 90% FOTO, 10% TEKS DESKRIPSI
-            const startY = kopHeight > 0 ? kopHeight + (MARGIN / 2) : MARGIN;
-            const bottomSpace = 80;
-
-            const AVAILABLE_HEIGHT = A3_HEIGHT - startY - bottomSpace;
             const CONTENT_WIDTH = A3_WIDTH - (MARGIN * 2);
 
-            const photoAreaHeight = Math.floor(AVAILABLE_HEIGHT * 0.90);
-            const textAreaHeight = AVAILABLE_HEIGHT - photoAreaHeight;
-
-            const loadedImages = [];
-            for (let i = 0; i < files.length; i++) {
-                logStatus(`Memuat foto ${i + 1}/${files.length}`, {
-                    loading: true,
-                    progress: Math.round(18 + ((i + 1) / files.length) * 20)
-                });
-                const loaded = await loadImageSafe(files[i]);
-                if (loaded && loaded.width > 0 && loaded.height > 0) {
-                    loadedImages.push(loaded);
-                }
-                await yieldFrame();
-            }
-
-            if (loadedImages.length === 0) {
-                throw new Error('Tidak ada foto yang dapat dibaca. Pastikan format foto berupa JPG, PNG, atau WebP.');
-            }
-
             try {
+                // PASS 1: Read ONLY photo dimensions (0 decoded bitmaps held in RAM!)
+                const metas = [];
+                for (let i = 0; i < files.length; i++) {
+                    logStatus(`Memeriksa ukuran foto ${i + 1}/${files.length}`, {
+                        loading: true,
+                        progress: Math.round(12 + ((i + 1) / files.length) * 10)
+                    });
+                    const dims = await getImageDimensionsFast(files[i]);
+                    if (dims && dims.width > 0 && dims.height > 0) {
+                        metas.push({ file: files[i], width: dims.width, height: dims.height, ratio: dims.width / dims.height });
+                    }
+                    await yieldFrame();
+                }
+
+                if (metas.length === 0) {
+                    throw new Error('Tidak ada foto yang dapat dibaca. Pastikan format foto berupa JPG, PNG, atau WebP.');
+                }
+
+                // Load KOP image (cached + timeout)
+                const kopImg = await loadKopImage();
+                const kopHeight = (kopImg && kopImg.width > 0) ? Math.floor(A3_WIDTH * (kopImg.height / kopImg.width)) : 0;
+
+                const startY = kopHeight > 0 ? kopHeight + (MARGIN / 2) : MARGIN;
+                const bottomSpace = 80;
+                const AVAILABLE_HEIGHT = A3_HEIGHT - startY - bottomSpace;
+                const photoAreaHeight = Math.floor(AVAILABLE_HEIGHT * 0.90);
+                const textAreaHeight = AVAILABLE_HEIGHT - photoAreaHeight;
+
                 const paddingGap = 16;
                 const borderRadius = 20;
 
@@ -2295,14 +2411,13 @@
                     let currentRow = [];
                     let currentRatio = 0;
 
-                    for (let i = 0; i < loadedImages.length; i++) {
-                        const img = loadedImages[i];
-                        const ratio = img.width / img.height;
-                        currentRow.push({ img, ratio });
-                        currentRatio += ratio;
+                    for (let i = 0; i < metas.length; i++) {
+                        const meta = metas[i];
+                        currentRow.push({ meta, ratio: meta.ratio });
+                        currentRatio += meta.ratio;
 
                         const hJustified = (CONTENT_WIDTH - paddingGap * (currentRow.length - 1)) / currentRatio;
-                        if (hJustified <= mid || i === loadedImages.length - 1) {
+                        if (hJustified <= mid || i === metas.length - 1) {
                             tempRows.push({ items: currentRow, ratio: currentRatio, h: hJustified });
                             currentRow = [];
                             currentRatio = 0;
@@ -2332,18 +2447,42 @@
 
                 if (finalRows.length === 0) {
                     finalRows = [{
-                        items: loadedImages.map((img) => ({ img, ratio: img.width / img.height })),
+                        items: metas.map((meta) => ({ meta, ratio: meta.ratio })),
                         h: photoAreaHeight / 3,
-                        ratio: loadedImages.reduce((sum, img) => sum + img.width / img.height, 0),
+                        ratio: metas.reduce((sum, meta) => sum + meta.ratio, 0),
                         isCentered: true
                     }];
                     finalTotalHeight = photoAreaHeight / 3;
                 }
 
+                // Allocate A3 canvas only when ready to paint
+                canvas.width = A3_WIDTH;
+                canvas.height = A3_HEIGHT;
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, A3_WIDTH, A3_HEIGHT);
+
+                if (kopImg && kopHeight > 0) {
+                    ctx.drawImage(kopImg, 0, 0, A3_WIDTH, kopHeight);
+                } else {
+                    showToast('KOP laporan tidak termuat; laporan tetap disusun tanpa KOP.', 'warning', 3500);
+                }
+
+                // WATERMARK (Di tengah bawah dokumen)
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'italic 24px "Poppins", "Segoe UI", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Daily Activity Report Organizer, develop by : @anwawn | 2K26', A3_WIDTH / 2, A3_HEIGHT - 40);
+                ctx.textAlign = 'left';
+
+                // PASS 2: Decode, draw, and IMMEDIATELY free ONE photo at a time!
                 let currentY = startY;
                 if (finalTotalHeight < photoAreaHeight) {
                     currentY = startY + (photoAreaHeight - finalTotalHeight) / 2;
                 }
+
+                const useShadow = metas.length <= 12;
+                let drawnCount = 0;
 
                 for (let r = 0; r < finalRows.length; r++) {
                     const row = finalRows[r];
@@ -2358,89 +2497,106 @@
                     for (let i = 0; i < row.items.length; i++) {
                         const item = row.items[i];
                         const w = h * item.ratio;
+                        drawnCount++;
+
+                        logStatus(`Menyusun foto ${drawnCount}/${metas.length}`, {
+                            loading: true,
+                            progress: Math.round(22 + (drawnCount / metas.length) * 18)
+                        });
+
+                        const targetEdge = Math.min(1800, Math.max(480, Math.ceil(Math.max(w, h) * 1.15)));
+                        const loaded = await loadImageSafe(item.meta.file, targetEdge, item.meta);
 
                         ctx.save();
-                        ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
-                        ctx.shadowBlur = 15;
-                        ctx.shadowOffsetX = 3;
-                        ctx.shadowOffsetY = 6;
-                        ctx.fillStyle = '#ffffff';
+                        if (useShadow) {
+                            ctx.shadowColor = 'rgba(0, 0, 0, 0.20)';
+                            ctx.shadowBlur = 12;
+                            ctx.shadowOffsetX = 3;
+                            ctx.shadowOffsetY = 5;
+                        }
+                        ctx.fillStyle = useShadow ? '#ffffff' : '#e2e8f0';
                         drawRoundedRect(ctx, currentX, currentY, w, h, borderRadius);
                         ctx.fill();
                         ctx.restore();
 
-                        ctx.save();
-                        drawRoundedRect(ctx, currentX, currentY, w, h, borderRadius);
-                        ctx.clip();
-                        ctx.drawImage(item.img.source, currentX, currentY, w, h);
-                        ctx.restore();
+                        if (loaded && loaded.width > 0 && loaded.height > 0) {
+                            try {
+                                ctx.save();
+                                drawRoundedRect(ctx, currentX, currentY, w, h, borderRadius);
+                                ctx.clip();
+                                ctx.drawImage(loaded.source, currentX, currentY, w, h);
+                                ctx.restore();
+                            } finally {
+                                loaded.cleanup();
+                            }
+                        }
 
                         currentX += w + paddingGap;
+                        await yieldFrame();
                     }
                     currentY += h + paddingGap;
                 }
+
+                // MENGGAMBAR KOTAK TEKS (Ukuran 10%)
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(MARGIN, startY + photoAreaHeight, CONTENT_WIDTH, textAreaHeight);
+
+                const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                const d = new Date(parseInt(dateData.year, 10), parseInt(dateData.month, 10) - 1, parseInt(dateData.day, 10));
+                const dateString = `${days[d.getDay()]}, ${dateData.day} ${months[d.getMonth()]} ${dateData.year}`;
+
+                const paddingX = MARGIN + 40;
+                const maxWidth = CONTENT_WIDTH - 80;
+                let textY = startY + photoAreaHeight + 40;
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 32px "Poppins", "Segoe UI", sans-serif';
+                ctx.fillText(dateString, paddingX, textY);
+
+                textY += 40;
+                ctx.fillStyle = '#334155';
+                ctx.font = '600 28px "Poppins", "Segoe UI", sans-serif';
+                ctx.fillText(timeString, paddingX, textY);
+
+                textY += 42;
+                const remainingHeight = Math.max(24, (startY + AVAILABLE_HEIGHT) - 14 - textY);
+                let descFontSize = 28;
+                let lineHeight = 36;
+                let wrappedLines = [];
+
+                ctx.fillStyle = '#1e293b';
+                while (descFontSize >= 16) {
+                    ctx.font = `${descFontSize}px "Poppins", "Segoe UI", sans-serif`;
+                    lineHeight = Math.round(descFontSize * 1.28);
+                    wrappedLines = wrapParagraphs(ctx, description, maxWidth);
+                    if (wrappedLines.length * lineHeight <= remainingHeight) break;
+                    descFontSize -= 2;
+                }
+
+                const maxLines = Math.max(1, Math.floor(remainingHeight / lineHeight));
+                const linesToDraw = wrappedLines.slice(0, maxLines);
+                if (wrappedLines.length > maxLines) {
+                    linesToDraw[maxLines - 1] = `${linesToDraw[maxLines - 1].slice(0, -1)}…`;
+                }
+
+                for (const ln of linesToDraw) {
+                    if (ln) ctx.fillText(ln, paddingX, textY);
+                    textY += lineHeight;
+                }
+
+                // Adaptive JPEG quality for slow connections
+                const jpegQuality = isSlowConnection() ? 0.68 : 0.78;
+                const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', jpegQuality));
+                if (!blob) {
+                    throw new Error('Gagal mengompresi gambar laporan A3.');
+                }
+                return blob;
             } finally {
-                loadedImages.forEach((img) => img.cleanup());
+                // ALWAYS free ~17MB GPU canvas backing store (critical on iOS Safari)
+                canvas.width = 0;
+                canvas.height = 0;
             }
-
-            // MENGGAMBAR KOTAK TEKS (Ukuran 10%)
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(MARGIN, startY + photoAreaHeight, CONTENT_WIDTH, textAreaHeight);
-
-            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-            const d = new Date(parseInt(dateData.year, 10), parseInt(dateData.month, 10) - 1, parseInt(dateData.day, 10));
-            const dateString = `${days[d.getDay()]}, ${dateData.day} ${months[d.getMonth()]} ${dateData.year}`;
-
-            const paddingX = MARGIN + 40;
-            const maxWidth = CONTENT_WIDTH - 80;
-            let textY = startY + photoAreaHeight + 40;
-
-            ctx.fillStyle = '#0f172a';
-            ctx.font = 'bold 32px "Poppins", "Segoe UI", sans-serif';
-            ctx.fillText(dateString, paddingX, textY);
-
-            textY += 40;
-            ctx.fillStyle = '#334155';
-            ctx.font = '600 28px "Poppins", "Segoe UI", sans-serif';
-            ctx.fillText(timeString, paddingX, textY);
-
-            textY += 42;
-            const remainingHeight = Math.max(24, (startY + AVAILABLE_HEIGHT) - 14 - textY);
-            let descFontSize = 28;
-            let lineHeight = 36;
-            let wrappedLines = [];
-
-            ctx.fillStyle = '#1e293b';
-            while (descFontSize >= 16) {
-                ctx.font = `${descFontSize}px "Poppins", "Segoe UI", sans-serif`;
-                lineHeight = Math.round(descFontSize * 1.28);
-                wrappedLines = wrapParagraphs(ctx, description, maxWidth);
-                if (wrappedLines.length * lineHeight <= remainingHeight) break;
-                descFontSize -= 2;
-            }
-
-            const maxLines = Math.max(1, Math.floor(remainingHeight / lineHeight));
-            const linesToDraw = wrappedLines.slice(0, maxLines);
-            if (wrappedLines.length > maxLines) {
-                linesToDraw[maxLines - 1] = `${linesToDraw[maxLines - 1].slice(0, -1)}…`;
-            }
-
-            for (const ln of linesToDraw) {
-                if (ln) ctx.fillText(ln, paddingX, textY);
-                textY += lineHeight;
-            }
-
-            // Adaptive JPEG quality for slow connections
-            const jpegQuality = isSlowConnection() ? 0.68 : 0.78;
-            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', jpegQuality));
-            // Free ~17MB GPU canvas backing store immediately (important on iOS Safari)
-            canvas.width = 0;
-            canvas.height = 0;
-            if (!blob) {
-                throw new Error('Gagal mengompresi gambar laporan A3.');
-            }
-            return blob;
         }
 
         // ====== Resilient HTTP & Google Drive API ======
