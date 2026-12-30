@@ -2,779 +2,2889 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="color-scheme" content="dark">
     <title>Laporan Kegiatan Organizer by @anwawn</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Non-blocking font loading so UI renders instantly on slow connections -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"></noscript>
+
+    <!-- Google Identity Services (non-blocking, handled gracefully if slow/offline) -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
+
     <style>
         :root {
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
+            color-scheme: dark;
+
+            --primary: #6366f1;
+            --primary-light: #a5b4fc;
+            --primary-deep: #4338ca;
+            --accent: #22d3ee;
             --success: #10b981;
-            --success-hover: #059669;
-            --bg-gradient: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
-            --text-main: #1f2937;
-            --text-muted: #6b7280;
+            --success-light: #34d399;
+            --success-deep: #047857;
+            --warning: #fbbf24;
+            --danger: #f87171;
+
+            --text-main: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            --glass-bg: linear-gradient(145deg, rgba(30, 41, 59, 0.56) 0%, rgba(15, 23, 42, 0.36) 100%);
+            --glass-bg-strong: linear-gradient(145deg, rgba(30, 41, 59, 0.78) 0%, rgba(15, 23, 42, 0.62) 100%);
+            --glass-input: rgba(15, 23, 42, 0.48);
+            --glass-input-focus: rgba(15, 23, 42, 0.74);
+            --glass-border: rgba(255, 255, 255, 0.16);
+            --glass-border-strong: rgba(255, 255, 255, 0.24);
+            --glass-shadow: 0 28px 70px rgba(0, 0, 0, 0.52), 0 4px 18px rgba(0, 0, 0, 0.34);
+            --glass-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.24), inset 0 -1px 2px rgba(255, 255, 255, 0.05);
+
+            --radius-xl: clamp(22px, 4vw, 30px);
+            --radius-lg: clamp(16px, 3vw, 20px);
+            --radius-md: 14px;
+            --radius-pill: 999px;
+
+            --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; margin: 0; padding: 0; }
-        
-        body { 
-            background: var(--bg-gradient); 
-            min-height: 100vh; 
-            padding: 20px; 
-            display: flex; 
-            align-items: center; 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: clamp(14px, 3.5vw, 36px) clamp(12px, 3vw, 24px);
+            display: flex;
+            align-items: center;
             justify-content: center;
-            color: var(--text-main); 
+            color: var(--text-main);
+            background:
+                radial-gradient(ellipse at 12% 18%, rgba(99, 102, 241, 0.34) 0%, transparent 52%),
+                radial-gradient(ellipse at 88% 12%, rgba(34, 211, 238, 0.24) 0%, transparent 48%),
+                radial-gradient(ellipse at 78% 88%, rgba(16, 185, 129, 0.26) 0%, transparent 50%),
+                radial-gradient(ellipse at 18% 85%, rgba(168, 85, 247, 0.24) 0%, transparent 52%),
+                linear-gradient(135deg, #050816 0%, #0b1120 42%, #0f172a 75%, #071921 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+            position: relative;
         }
-        
-        .container { 
-            width: 100%; 
-            max-width: 550px; 
-            background: rgba(255, 255, 255, 0.95); 
-            padding: 35px 25px; 
-            border-radius: 20px; 
-            box-shadow: 0 15px 35px rgba(0,0,0,0.1); 
-            backdrop-filter: blur(10px);
+
+        /* ====== Liquid Floating Ambient Orbs (GPU-composited) ====== */
+        .liquid-bg {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
         }
-        
-        h1 { font-size: 1.4rem; text-align: center; color: var(--primary); margin-bottom: 25px; font-weight: 600; }
-        
-        .form-group { margin-bottom: 20px; }
-        .flex-group { display: flex; gap: 15px; width: 100%; }
-        .flex-group > div { flex: 1; min-width: 0; }
-        
-        label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem; color: var(--text-main); }
-        
-        input[type="date"], input[type="time"], textarea { 
-            width: 100%; 
+
+        .blob {
+            position: absolute;
+            border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+            filter: blur(56px);
+            opacity: 0.42;
+            will-change: transform, border-radius;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .blob-1 {
+            width: clamp(240px, 42vw, 520px);
+            height: clamp(240px, 42vw, 520px);
+            top: -10%;
+            left: -8%;
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #06b6d4 100%);
+            animation: floatBlob1 18s ease-in-out infinite alternate;
+        }
+
+        .blob-2 {
+            width: clamp(220px, 38vw, 460px);
+            height: clamp(220px, 38vw, 460px);
+            bottom: -12%;
+            right: -6%;
+            background: linear-gradient(135deg, #059669 0%, #14b8a6 55%, #0284c7 100%);
+            animation: floatBlob2 22s ease-in-out infinite alternate;
+        }
+
+        .blob-3 {
+            width: clamp(180px, 28vw, 340px);
+            height: clamp(180px, 28vw, 340px);
+            top: 38%;
+            right: 12%;
+            background: linear-gradient(135deg, #9333ea 0%, #6366f1 55%, #22d3ee 100%);
+            opacity: 0.28;
+            animation: floatBlob3 16s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatBlob1 {
+            0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%; }
+            50% { border-radius: 60% 40% 38% 62% / 58% 36% 64% 42%; }
+            100% { transform: translate3d(6vw, 8vh, 0) scale(1.12) rotate(28deg); border-radius: 50% 50% 34% 66% / 40% 62% 38% 60%; }
+        }
+
+        @keyframes floatBlob2 {
+            0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); border-radius: 58% 42% 45% 55% / 52% 40% 60% 48%; }
+            50% { border-radius: 36% 64% 60% 40% / 42% 58% 42% 58%; }
+            100% { transform: translate3d(-7vw, -6vh, 0) scale(1.08) rotate(-24deg); border-radius: 64% 36% 52% 48% / 60% 42% 58% 40%; }
+        }
+
+        @keyframes floatBlob3 {
+            0% { transform: translate3d(0, 0, 0) scale(0.95); }
+            100% { transform: translate3d(-5vw, 5vh, 0) scale(1.16) rotate(18deg); }
+        }
+
+        /* ====== Main Dark Glass Card ====== */
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 580px;
+            background: var(--glass-bg);
+            padding: clamp(20px, 4.5vw, 38px) clamp(16px, 4vw, 32px);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow), var(--glass-highlight);
+            backdrop-filter: blur(24px) saturate(165%);
+            -webkit-backdrop-filter: blur(24px) saturate(165%);
+            overflow: hidden;
+            animation: cardArrive 0.65s var(--ease-liquid) both;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -20%;
+            right: -20%;
+            height: 44%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 65%, transparent 100%);
+            border-radius: 0 0 50% 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes cardArrive {
+            from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); }
+            to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+
+        /* ====== Top Bar (Status & Account) ====== */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: clamp(14px, 3vw, 20px);
+            flex-wrap: wrap;
+        }
+
+        .net-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 13px;
+            border-radius: var(--radius-pill);
+            font-size: clamp(0.72rem, 2vw, 0.78rem);
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: rgba(15, 23, 42, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.3s var(--ease-liquid);
+        }
+
+        .net-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-light);
+            box-shadow: 0 0 8px rgba(52, 211, 153, 0.75), 0 0 0 3px rgba(16, 185, 129, 0.2);
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .net-pill.is-slow .net-dot {
+            background: var(--warning);
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.7), 0 0 0 3px rgba(245, 158, 11, 0.22);
+            animation: pulseDot 1.6s ease-in-out infinite;
+        }
+
+        .net-pill.is-offline .net-dot {
+            background: var(--danger);
+            box-shadow: 0 0 8px rgba(248, 113, 113, 0.75), 0 0 0 3px rgba(239, 68, 68, 0.24);
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.7; }
+        }
+
+        .btn-logout {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            width: auto;
+            min-height: 34px;
+            margin-top: 0;
+            padding: 6px 13px;
+            font-size: clamp(0.72rem, 2vw, 0.78rem);
+            font-weight: 500;
+            border-radius: var(--radius-pill);
+            color: var(--text-secondary);
+            background: rgba(15, 23, 42, 0.44);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-logout:hover {
+            color: #fecaca;
+            background: rgba(127, 29, 29, 0.48);
+            border-color: rgba(248, 113, 113, 0.45);
+        }
+
+        /* ====== Title ====== */
+        .app-header {
+            text-align: center;
+            margin-bottom: clamp(18px, 3.5vw, 26px);
+        }
+
+        .app-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: clamp(46px, 10vw, 56px);
+            height: clamp(46px, 10vw, 56px);
+            border-radius: 18px;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.72), rgba(6, 182, 212, 0.56));
+            border: 1px solid rgba(255, 255, 255, 0.30);
+            box-shadow: 0 12px 30px rgba(79, 70, 229, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.48);
+            color: #f8fafc;
+        }
+
+        h1 {
+            font-size: clamp(1.22rem, 4.2vw, 1.58rem);
+            font-weight: 700;
+            line-height: 1.25;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #e0e7ff 0%, #a5b4fc 48%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .subtitle {
+            display: block;
+            margin-top: 4px;
+            font-size: clamp(0.78rem, 2.3vw, 0.86rem);
+            font-weight: 400;
+            color: var(--text-muted);
+            letter-spacing: 0.01em;
+        }
+
+        /* ====== Re-auth Notice Banner ====== */
+        .banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            border-radius: var(--radius-md);
+            background: rgba(120, 53, 15, 0.38);
+            border: 1px solid rgba(251, 191, 36, 0.42);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 24px rgba(0, 0, 0, 0.28);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            font-size: 0.82rem;
+            color: #fde68a;
+            flex-wrap: wrap;
+        }
+
+        .banner.show {
+            display: flex;
+            animation: slideDown 0.35s var(--ease-liquid);
+        }
+
+        .banner .glass-btn {
+            width: auto;
+            margin-top: 0;
+            padding: 8px 14px;
+            font-size: 0.8rem;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ====== Form Controls ====== */
+        #appInterface {
+            display: none;
+            animation: sectionFade 0.45s var(--ease-liquid) both;
+        }
+
+        #appInterface.show {
+            display: block;
+        }
+
+        @keyframes sectionFade {
+            from { opacity: 0; transform: translate3d(0, 12px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+
+        .form-group {
+            margin-bottom: clamp(14px, 3vw, 18px);
+        }
+
+        .flex-group {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(10px, 2.5vw, 14px);
+            width: 100%;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 7px;
+            font-weight: 500;
+            font-size: clamp(0.82rem, 2.4vw, 0.9rem);
+            color: var(--text-secondary);
+        }
+
+        .label-hint {
+            font-size: 0.72rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            opacity: 0.92;
+        }
+
+        input[type="date"],
+        input[type="time"],
+        textarea {
+            width: 100%;
             max-width: 100%;
-            box-sizing: border-box;
-            padding: 12px 15px; 
-            border: 1.5px solid #d1d5db; 
-            border-radius: 10px; 
-            font-size: 0.95rem; 
-            transition: all 0.3s ease; 
-            background: #f9fafb;
+            padding: clamp(10px, 2.6vw, 13px) clamp(11px, 2.8vw, 15px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: clamp(0.86rem, 2.5vw, 0.95rem);
+            color: var(--text-main);
+            background: var(--glass-input);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), inset 0 -1px 2px rgba(0, 0, 0, 0.2), 0 6px 16px rgba(0, 0, 0, 0.22);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: background 0.25s var(--ease-liquid), border-color 0.25s var(--ease-liquid), box-shadow 0.25s var(--ease-liquid), transform 0.25s var(--ease-liquid);
         }
-        
-        input[type="date"]:focus, input[type="time"]:focus, textarea:focus { 
-            border-color: var(--primary); outline: none; background: white;
-            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1); 
-        }
-        
-        input[type="file"] {
-            width: 100%; padding: 15px; background: #f8fafc;
-            border: 2px dashed #cbd5e1; border-radius: 12px; cursor: pointer; transition: 0.3s;
-            box-sizing: border-box;
-        }
-        input[type="file"]:hover { border-color: var(--primary); }
-        input[type="file"]::file-selector-button {
-            background: var(--primary); color: white; border: none;
-            padding: 8px 16px; border-radius: 8px; cursor: pointer;
-            margin-right: 15px; font-weight: 500; transition: 0.3s;
-        }
-        input[type="file"]::file-selector-button:hover { background: var(--primary-hover); }
 
-        textarea { resize: vertical; height: 120px; }
-        .char-counter { font-size: 0.8rem; text-align: right; color: var(--text-muted); margin-top: 4px; }
-        
-        button { 
-            width: 100%; padding: 14px; border: none; border-radius: 12px; 
-            font-size: 1.05rem; font-weight: 600; cursor: pointer; margin-top: 15px; 
-            transition: all 0.3s ease; display: flex; justify-content: center; align-items: center;
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.88) brightness(1.1);
+            opacity: 0.8;
+            cursor: pointer;
         }
-        
-        .btn-auth { background-color: var(--primary); color: white; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
-        .btn-auth:hover { background-color: var(--primary-hover); transform: translateY(-2px); }
-        
-        .btn-upload { background-color: var(--success); color: white; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); display: none; }
-        .btn-upload:hover { background-color: var(--success-hover); transform: translateY(-2px); }
-        .btn-upload:disabled { background-color: #9ca3af; cursor: not-allowed; transform: none; box-shadow: none; }
-        
-        #status { margin-top: 20px; font-size: 0.9rem; text-align: center; color: var(--text-muted); font-weight: 500; }
-        .loading:after { content: '...'; animation: dots 1.5s steps(5, end) infinite; }
-        @keyframes dots { 0%, 20% { content: '.'; } 40% { content: '..'; } 60%, 100% { content: '...'; } }
 
-        @media (max-width: 480px) {
-            .container { padding: 25px 15px; }
-            .flex-group { 
-                flex-direction: row;
+        input[type="date"]:hover,
+        input[type="time"]:hover,
+        textarea:hover {
+            background: rgba(30, 41, 59, 0.62);
+            border-color: var(--glass-border-strong);
+        }
+
+        input[type="date"]:focus,
+        input[type="time"]:focus,
+        textarea:focus {
+            outline: none;
+            background: var(--glass-input-focus);
+            border-color: rgba(129, 140, 248, 0.72);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.24), inset 0 1px 2px rgba(255, 255, 255, 0.22), 0 8px 24px rgba(79, 70, 229, 0.22);
+            transform: translateY(-1px);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 112px;
+            max-height: 280px;
+            line-height: 1.55;
+        }
+
+        textarea::placeholder {
+            color: rgba(148, 163, 184, 0.75);
+        }
+
+        .meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 5px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .char-counter {
+            margin-left: auto;
+            font-weight: 500;
+        }
+
+        .char-counter.near-limit {
+            color: var(--warning);
+        }
+
+        .char-counter.at-limit {
+            color: var(--danger);
+        }
+
+        /* ====== Frosted Dark Dropzone ====== */
+        .dropzone {
+            position: relative;
+            border: 1.5px dashed rgba(129, 140, 248, 0.48);
+            border-radius: var(--radius-lg);
+            padding: clamp(14px, 3vw, 20px);
+            background: rgba(15, 23, 42, 0.38);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 8px 22px rgba(0, 0, 0, 0.24);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s var(--ease-liquid);
+        }
+
+        .dropzone:hover,
+        .dropzone.is-dragover {
+            border-color: rgba(165, 180, 252, 0.85);
+            background: rgba(30, 41, 59, 0.56);
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.22), 0 0 0 4px rgba(99, 102, 241, 0.18), 0 14px 30px rgba(79, 70, 229, 0.22);
+            transform: translateY(-2px);
+        }
+
+        .dropzone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .dropzone-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(34, 211, 238, 0.22));
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--primary-light);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+
+        .dropzone-title {
+            font-size: clamp(0.86rem, 2.5vw, 0.94rem);
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .dropzone-sub {
+            font-size: clamp(0.72rem, 2.1vw, 0.78rem);
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Photo thumbnail preview strip */
+        .preview-strip {
+            display: none;
+            margin-top: 12px;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-strip.has-files {
+            display: flex;
+        }
+
+        .preview-thumb {
+            position: relative;
+            width: clamp(50px, 13vw, 62px);
+            height: clamp(50px, 13vw, 62px);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1.5px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.36);
+            background: rgba(15, 23, 42, 0.6);
+            animation: thumbPop 0.35s var(--ease-spring) both;
+        }
+
+        .preview-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .preview-more {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 48px;
+            height: clamp(50px, 13vw, 62px);
+            padding: 0 10px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--primary-light);
+            background: rgba(30, 41, 59, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .preview-info {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 8px;
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            background: rgba(15, 23, 42, 0.44);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .preview-info.has-files {
+            display: flex;
+        }
+
+        .clear-files-btn {
+            background: none;
+            border: none;
+            color: #fca5a5;
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+            transition: background 0.2s ease;
+        }
+
+        .clear-files-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        @keyframes thumbPop {
+            from { opacity: 0; transform: scale(0.7); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ====== Dark Liquid Glass Buttons ====== */
+        .glass-btn {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            min-height: 48px;
+            padding: clamp(12px, 3vw, 14px) clamp(16px, 3.5vw, 22px);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            font-family: inherit;
+            font-size: clamp(0.92rem, 2.7vw, 1.02rem);
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            margin-top: 12px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            transition:
+                transform 0.32s var(--ease-spring),
+                box-shadow 0.32s var(--ease-liquid),
+                background 0.32s var(--ease-liquid),
+                border-color 0.28s ease,
+                opacity 0.25s ease;
+            isolation: isolate;
+        }
+
+        /* Top glossy glass curve */
+        .glass-btn::before {
+            content: '';
+            position: absolute;
+            top: 1px;
+            left: 2px;
+            right: 2px;
+            height: 48%;
+            border-radius: calc(var(--radius-md) - 2px) calc(var(--radius-md) - 2px) 60% 60%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.02) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Liquid shine sweep on hover */
+        .glass-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+            transform: skewX(-22deg);
+            transition: left 0.65s var(--ease-liquid);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glass-btn > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .glass-btn:hover:not(:disabled)::after {
+            left: 145%;
+        }
+
+        .glass-btn:hover:not(:disabled) {
+            transform: translateY(-2.5px) scale(1.012);
+        }
+
+        .glass-btn:active:not(:disabled) {
+            transform: translateY(0) scale(0.972);
+            transition-duration: 0.12s;
+        }
+
+        .glass-btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.35);
+        }
+
+        .glass-btn:disabled {
+            opacity: 0.58;
+            cursor: not-allowed;
+            transform: none;
+            filter: saturate(0.55);
+        }
+
+        /* Ripple effect element */
+        .liquid-ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 70%);
+            transform: scale(0);
+            animation: rippleWave 0.6s var(--ease-liquid) forwards;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes rippleWave {
+            to { transform: scale(3.6); opacity: 0; }
+        }
+
+        /* Button Variants */
+        .btn-auth {
+            color: #ffffff;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.68) 0%, rgba(14, 165, 233, 0.58) 100%);
+            border-color: rgba(165, 180, 252, 0.45);
+            box-shadow:
+                0 12px 32px rgba(79, 70, 229, 0.38),
+                0 2px 8px rgba(0, 0, 0, 0.3),
+                inset 0 1px 1px rgba(255, 255, 255, 0.42),
+                inset 0 -2px 6px rgba(49, 46, 129, 0.36);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+        }
+
+        .btn-auth:hover:not(:disabled) {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.84) 0%, rgba(14, 165, 233, 0.74) 100%);
+            border-color: rgba(199, 210, 254, 0.68);
+            box-shadow:
+                0 18px 40px rgba(79, 70, 229, 0.48),
+                0 4px 12px rgba(0, 0, 0, 0.32),
+                inset 0 1px 1px rgba(255, 255, 255, 0.56),
+                inset 0 -2px 6px rgba(49, 46, 129, 0.42);
+        }
+
+        .btn-upload,
+        .btn-proceed {
+            color: #ffffff;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.72) 0%, rgba(6, 182, 212, 0.62) 100%);
+            border-color: rgba(110, 231, 183, 0.44);
+            box-shadow:
+                0 12px 32px rgba(16, 185, 129, 0.34),
+                0 2px 8px rgba(0, 0, 0, 0.28),
+                inset 0 1px 1px rgba(255, 255, 255, 0.44),
+                inset 0 -2px 6px rgba(6, 95, 70, 0.34);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-upload:hover:not(:disabled),
+        .btn-proceed:hover:not(:disabled) {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.86) 0%, rgba(8, 145, 178, 0.78) 100%);
+            border-color: rgba(167, 243, 208, 0.68);
+            box-shadow:
+                0 18px 40px rgba(16, 185, 129, 0.44),
+                0 4px 12px rgba(0, 0, 0, 0.32),
+                inset 0 1px 1px rgba(255, 255, 255, 0.58),
+                inset 0 -2px 6px rgba(6, 95, 70, 0.38);
+        }
+
+        .btn-cancel,
+        .btn-ghost {
+            color: var(--text-main);
+            background: linear-gradient(145deg, rgba(51, 65, 85, 0.58) 0%, rgba(15, 23, 42, 0.48) 100%);
+            border-color: rgba(255, 255, 255, 0.20);
+            box-shadow:
+                0 8px 22px rgba(0, 0, 0, 0.32),
+                inset 0 1px 1px rgba(255, 255, 255, 0.22),
+                inset 0 -1px 2px rgba(0, 0, 0, 0.22);
+        }
+
+        .btn-cancel:hover:not(:disabled),
+        .btn-ghost:hover:not(:disabled) {
+            background: linear-gradient(145deg, rgba(71, 85, 105, 0.68) 0%, rgba(30, 41, 59, 0.58) 100%);
+            border-color: rgba(255, 255, 255, 0.32);
+            box-shadow:
+                0 12px 28px rgba(0, 0, 0, 0.38),
+                inset 0 1px 1px rgba(255, 255, 255, 0.30);
+        }
+
+        .btn-upload {
+            display: none;
+        }
+
+        .btn-upload.show {
+            display: inline-flex;
+        }
+
+        .btn-auth.hidden {
+            display: none;
+        }
+
+        /* Spinner inside buttons */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(255, 255, 255, 0.32);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ====== Status & Liquid Progress Bar ====== */
+        .status-card {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            background: rgba(15, 23, 42, 0.44);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            display: none;
+            transition: all 0.3s var(--ease-liquid);
+        }
+
+        .status-card.show {
+            display: block;
+            animation: slideDown 0.3s var(--ease-liquid);
+        }
+
+        .status-card.is-success {
+            background: rgba(6, 78, 59, 0.42);
+            border-color: rgba(52, 211, 153, 0.45);
+        }
+
+        .status-card.is-error {
+            background: rgba(127, 29, 29, 0.44);
+            border-color: rgba(248, 113, 113, 0.48);
+        }
+
+        #status {
+            font-size: clamp(0.8rem, 2.3vw, 0.88rem);
+            text-align: center;
+            color: var(--text-secondary);
+            font-weight: 500;
+            line-height: 1.45;
+        }
+
+        .status-card.is-success #status { color: #a7f3d0; }
+        .status-card.is-error #status { color: #fecaca; }
+
+        .loading::after {
+            content: '...';
+            display: inline-block;
+            width: 1.2em;
+            text-align: left;
+            animation: dots 1.4s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40%, 60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+
+        .progress-track {
+            display: none;
+            margin-top: 10px;
+            width: 100%;
+            height: 10px;
+            border-radius: var(--radius-pill);
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-track.show {
+            display: block;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: var(--radius-pill);
+            background: linear-gradient(90deg, #6366f1 0%, #22d3ee 50%, #34d399 100%);
+            background-size: 200% 100%;
+            box-shadow: 0 0 14px rgba(34, 211, 238, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+            transition: width 0.3s var(--ease-liquid);
+            animation: liquidShimmer 2.2s linear infinite;
+        }
+
+        @keyframes liquidShimmer {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        .recovery-actions {
+            display: none;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .recovery-actions.show {
+            display: flex;
+        }
+
+        .recovery-actions .glass-btn {
+            flex: 1 1 140px;
+            margin-top: 0;
+            min-height: 42px;
+            padding: 9px 14px;
+            font-size: 0.84rem;
+        }
+
+        /* ====== Modal Pop-up Konfirmasi (Dark Liquid Glass) ====== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            padding: 16px;
+            background: rgba(2, 6, 23, 0.62);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(12px) saturate(140%);
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
+            opacity: 0;
+            transition: opacity 0.28s var(--ease-liquid);
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 430px;
+            max-height: 90dvh;
+            overflow-y: auto;
+            background: var(--glass-bg-strong);
+            padding: clamp(22px, 5vw, 30px);
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+            backdrop-filter: blur(26px) saturate(175%);
+            -webkit-backdrop-filter: blur(26px) saturate(175%);
+            animation: modalPop 0.38s var(--ease-spring) both;
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.88) translate3d(0, 16px, 0); opacity: 0; }
+            to { transform: scale(1) translate3d(0, 0, 0); opacity: 1; }
+        }
+
+        .modal-title {
+            font-size: clamp(1.1rem, 3.6vw, 1.28rem);
+            font-weight: 700;
+            margin-bottom: 18px;
+            text-align: center;
+            background: linear-gradient(135deg, #e0e7ff 0%, #a5b4fc 55%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .modal-data-row {
+            background: rgba(15, 23, 42, 0.50);
+            padding: 11px 14px;
+            border-radius: var(--radius-md);
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+        }
+
+        .modal-label {
+            display: block;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+            font-weight: 500;
+        }
+
+        .modal-value {
+            font-size: clamp(0.9rem, 2.6vw, 0.98rem);
+            color: var(--text-main);
+            font-weight: 600;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+
+        .modal-note {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 12px;
+            text-align: center;
+            line-height: 1.45;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons .glass-btn {
+            flex: 1;
+            margin-top: 0;
+            min-height: 44px;
+            font-size: 0.92rem;
+        }
+
+        /* ====== Toast Notification ====== */
+        .toast-container {
+            position: fixed;
+            top: max(16px, env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1200;
+            width: min(92vw, 420px);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            background: rgba(30, 41, 59, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(18px) saturate(170%);
+            -webkit-backdrop-filter: blur(18px) saturate(170%);
+            font-size: 0.84rem;
+            font-weight: 500;
+            color: var(--text-main);
+            text-align: center;
+            pointer-events: auto;
+            animation: toastIn 0.35s var(--ease-spring) both;
+        }
+
+        .toast.success { border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; background: rgba(6, 78, 59, 0.86); }
+        .toast.error { border-color: rgba(248, 113, 113, 0.58); color: #fecaca; background: rgba(127, 29, 29, 0.88); }
+        .toast.warning { border-color: rgba(251, 191, 36, 0.55); color: #fde68a; background: rgba(120, 53, 15, 0.88); }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translate3d(0, -14px, 0) scale(0.95); }
+            to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+
+        /* ====== Responsive Tweaks ====== */
+        @media (max-width: 420px) {
+            .flex-group {
                 gap: 8px;
             }
-            .flex-group label {
-                font-size: 0.8rem;
+            .label-hint {
+                display: none;
             }
-            .flex-group input[type="time"] {
-                padding: 10px 8px;
-                font-size: 0.85rem;
+            .modal-buttons {
+                flex-direction: column-reverse;
             }
         }
 
-        .modal-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(15, 23, 42, 0.6); z-index: 999; align-items: center; justify-content: center;
-            backdrop-filter: blur(5px);
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
-        .modal-box {
-            background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 400px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.2); animation: scaleIn 0.3s ease;
-        }
-        @keyframes scaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-        
-        .modal-title { color: var(--primary); font-size: 1.25rem; font-weight: 700; margin-bottom: 20px; text-align: center; }
-        .modal-data-row { background: #f8fafc; padding: 12px 15px; border-radius: 10px; margin-bottom: 12px; border: 1px solid #e2e8f0; }
-        .modal-label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
-        .modal-value { font-size: 1rem; color: var(--text-main); font-weight: 600; }
-        
-        .modal-buttons { display: flex; gap: 12px; margin-top: 25px; }
-        .btn-cancel { flex: 1; padding: 12px; background: #f1f5f9; color: #475569; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; transition: 0.2s; }
-        .btn-cancel:hover { background: #e2e8f0; }
-        .btn-proceed { flex: 1; padding: 12px; background: var(--success); color: white; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3); }
-        .btn-proceed:hover { background: var(--success-hover); transform: translateY(-2px); }
 
+        /* Fallback when backdrop-filter is unsupported */
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            .container, .modal-box {
+                background: rgba(15, 23, 42, 0.94);
+            }
+            input[type="date"], input[type="time"], textarea, .dropzone {
+                background: rgba(30, 41, 59, 0.94);
+            }
+        }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h1>Laporan Kegiatan Organizer<br><span style="font-size: 0.85rem; font-weight: 400; color: #6b7280;">by @anwawn</span></h1>
-    
-    <button id="btnAuth" class="btn-auth">
-        <svg style="width: 20px; height: 20px; margin-right: 8px;" viewBox="0 0 24 24" fill="white"><path d="M21.35,11.1H12.18V13.83H18.69C18.36,17.64 15.19,19.27 12.19,19.27C8.36,19.27 5,16.25 5,12C5,7.9 8.2,4.73 12.2,4.73C15.29,4.73 17.1,6.7 17.1,6.7L19,4.72C19,4.72 16.56,2 12.1,2C6.42,2 2.03,6.8 2.03,12C2.03,17.05 6.16,22 12.25,22C17.6,22 21.5,18.33 21.5,12.91C21.5,11.76 21.35,11.1 21.35,11.1V11.1Z"/></svg>
-        Login Google Drive
+<div class="liquid-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+</div>
+
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<main class="container">
+    <div class="top-bar">
+        <div id="netPill" class="net-pill" title="Status Koneksi">
+            <span class="net-dot"></span>
+            <span id="netText">Online</span>
+        </div>
+        <button type="button" id="btnLogout" class="glass-btn btn-logout" title="Keluar / Ganti Akun">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Ganti Akun</span>
+        </button>
+    </div>
+
+    <header class="app-header">
+        <div class="app-badge" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="4"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <path d="m21 15-5-5L5 21"/>
+            </svg>
+        </div>
+        <h1>Laporan Kegiatan Organizer</h1>
+        <span class="subtitle">by @anwawn &bull; Auto KOP A3 &amp; Drive Sync</span>
+    </header>
+
+    <div id="reauthBanner" class="banner" role="alert">
+        <span>Sesi Google berakhir. Data Anda tetap aman — silakan login ulang untuk melanjutkan unggahan.</span>
+        <button type="button" id="btnReauth" class="glass-btn btn-auth">Login Ulang</button>
+    </div>
+
+    <button type="button" id="btnAuth" class="glass-btn btn-auth">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.35,11.1H12.18V13.83H18.69C18.36,17.64 15.19,19.27 12.19,19.27C8.36,19.27 5,16.25 5,12C5,7.9 8.2,4.73 12.2,4.73C15.29,4.73 17.1,6.7 17.1,6.7L19,4.72C19,4.72 16.56,2 12.1,2C6.42,2 2.03,6.8 2.03,12C2.03,17.05 6.16,22 12.25,22C17.6,22 21.5,18.33 21.5,12.91C21.5,11.76 21.35,11.1 21.35,11.1V11.1Z"/></svg>
+        <span id="btnAuthText">Login Google Drive</span>
     </button>
 
-    <div id="appInterface" style="display: none; margin-top: 10px;">
+    <div id="appInterface">
         <div class="form-group">
-            <label>Unggah Foto Kegiatan</label>
-            <input type="file" id="photos" multiple accept="image/*">
+            <label for="photos">
+                <span>Unggah Foto Kegiatan</span>
+                <span class="label-hint">Multi-foto</span>
+            </label>
+            <div id="dropzone" class="dropzone">
+                <input type="file" id="photos" multiple accept="image/*">
+                <div class="dropzone-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                </div>
+                <div class="dropzone-title">Pilih atau tarik foto ke sini</div>
+                <div class="dropzone-sub">EXIF waktu dibaca instan &amp; KOP otomatis</div>
+            </div>
+            <div id="previewStrip" class="preview-strip"></div>
+            <div id="previewInfo" class="preview-info">
+                <span id="previewSummary">0 foto dipilih</span>
+                <button type="button" id="btnClearFiles" class="clear-files-btn">Hapus</button>
+            </div>
         </div>
-        <!-- Kolom input Kop Laporan manual dihapus sesuai permintaan -->
+
         <div class="form-group">
-            <label>Tanggal (Isi manual untuk menimpa data foto)</label>
+            <label for="fallbackDate">
+                <span>Tanggal Laporan</span>
+                <span class="label-hint">Opsional, timpa EXIF</span>
+            </label>
             <input type="date" id="fallbackDate">
         </div>
+
         <div class="form-group flex-group">
             <div>
-                <label>Waktu Mulai (Alt)</label>
+                <label for="fallbackTimeStart">Waktu Mulai (Alt)</label>
                 <input type="time" id="fallbackTimeStart">
             </div>
             <div>
-                <label>Waktu Akhir (Alt)</label>
+                <label for="fallbackTimeEnd">Waktu Akhir (Alt)</label>
                 <input type="time" id="fallbackTimeEnd">
             </div>
         </div>
+
         <div class="form-group">
-            <label>Deskripsi Kegiatan</label>
+            <label for="description">
+                <span>Deskripsi Kegiatan</span>
+                <span class="label-hint">Auto-draft tersimpan</span>
+            </label>
             <textarea id="description" maxlength="500" placeholder="Tuliskan detail deskripsi kegiatan di sini (Maks. 500 karakter)..."></textarea>
-            <div class="char-counter"><span id="charCount">0</span>/500 karakter</div>
+            <div class="meta-row">
+                <span id="draftHint"></span>
+                <span class="char-counter" id="charCounterWrap"><span id="charCount">0</span>/500 karakter</span>
+            </div>
         </div>
-        <button id="btnUpload" class="btn-upload">Susun Laporan A3 & Unggah</button>
+
+        <button type="button" id="btnUpload" class="glass-btn btn-upload">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 16V4"/>
+                <path d="m7 9 5-5 5 5"/>
+                <path d="M20 16v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3"/>
+            </svg>
+            <span id="btnUploadText">Susun Laporan A3 &amp; Unggah</span>
+        </button>
     </div>
 
-    <div id="status"></div>
+    <div id="statusCard" class="status-card" role="status" aria-live="polite">
+        <div id="status"></div>
+        <div id="progressTrack" class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <div id="recoveryActions" class="recovery-actions">
+            <button type="button" id="btnRetryUpload" class="glass-btn btn-proceed">Coba Unggah Lagi</button>
+            <button type="button" id="btnDownloadLocal" class="glass-btn btn-ghost">Simpan JPG Lokal</button>
+        </div>
+    </div>
+
     <canvas id="canvas" style="display: none;"></canvas>
-</div>
+</main>
 
 <!-- Modal Pop-up Konfirmasi -->
-<div id="modalOverlay" class="modal-overlay">
+<div id="modalOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-box">
-        <div class="modal-title">Konfirmasi Data Laporan</div>
+        <div id="modalTitle" class="modal-title">Konfirmasi Data Laporan</div>
         <div class="modal-data-row">
-            <span class="modal-label">Hari & Tanggal</span>
+            <span class="modal-label">Hari &amp; Tanggal</span>
             <div class="modal-value" id="confDate">-</div>
         </div>
         <div class="modal-data-row">
             <span class="modal-label">Rentang Waktu</span>
             <div class="modal-value" id="confTime">-</div>
         </div>
-        <p style="font-size: 0.85rem; color: #64748b; margin-top: 15px; text-align: center;">
-            Pastikan data ini sudah benar sebelum menggenerasi laporan A3 dan mengunggahnya ke Drive.
+        <div class="modal-data-row">
+            <span class="modal-label">Jumlah Foto</span>
+            <div class="modal-value" id="confCount">-</div>
+        </div>
+        <div class="modal-data-row" id="confDescRow">
+            <span class="modal-label">Ringkasan Deskripsi</span>
+            <div class="modal-value" id="confDesc" style="font-weight: 500; font-size: 0.88rem;">-</div>
+        </div>
+        <p class="modal-note">
+            Pastikan data ini sudah benar sebelum menyusun laporan A3 dan mengunggahnya ke Google Drive.
         </p>
         <div class="modal-buttons">
-            <button id="btnConfCancel" class="btn-cancel">Kembali</button>
-            <button id="btnConfProceed" class="btn-proceed">Lanjutkan</button>
+            <button type="button" id="btnConfCancel" class="glass-btn btn-cancel">Kembali</button>
+            <button type="button" id="btnConfProceed" class="glass-btn btn-proceed">Lanjutkan</button>
         </div>
     </div>
 </div>
 
 <script>
-    const CLIENT_ID = '899048761775-dbutua2rjtdcaitocooenf4kr677dcnk.apps.googleusercontent.com';
-    const SCOPES = 'https://www.googleapis.com/auth/drive.file';
-    let tokenClient;
-    
-    let accessToken = localStorage.getItem('gdrive_token');
-    let tokenExpiry = localStorage.getItem('gdrive_token_expiry');
+    (() => {
+        'use strict';
 
-    const descInput = document.getElementById('description');
-    const charCountSpan = document.getElementById('charCount');
-    descInput.oninput = function() {
-        charCountSpan.innerText = this.value.length;
-    };
+        const CLIENT_ID = '899048761775-dbutua2rjtdcaitocooenf4kr677dcnk.apps.googleusercontent.com';
+        const SCOPES = 'https://www.googleapis.com/auth/drive.file';
+        const KOP_IMAGE_SRC = 'KOP LAPORAN SKP ORGANIZER.jpg';
+        const STORAGE_TOKEN = 'gdrive_token';
+        const STORAGE_EXPIRY = 'gdrive_token_expiry';
+        const STORAGE_DRAFT = 'skp_khusus_nawan_draft_v1';
+        const STORAGE_FOLDERS = 'skp_khusus_nawan_folder_cache_v1';
 
-    window.onload = function () {
-        if (accessToken && tokenExpiry && Date.now() < parseInt(tokenExpiry)) {
-            document.getElementById('btnAuth').style.display = 'none';
-            document.getElementById('appInterface').style.display = 'block';
-            document.getElementById('btnUpload').style.display = 'block';
-            logStatus("Sesi aktif. Anda siap membuat laporan.");
+        const MAX_DESC_LENGTH = 500;
+        const REQUEST_TIMEOUT_MS = 25000;
+        const UPLOAD_TIMEOUT_MS = 90000;
+        const KOP_TIMEOUT_MS = 8000;
+        const MAX_RETRIES = 3;
+
+        let tokenClient = null;
+        let gsiReadyPromise = null;
+        let accessToken = safeStorageGet(STORAGE_TOKEN);
+        let tokenExpiry = safeStorageGet(STORAGE_EXPIRY);
+        let isBusy = false;
+        let previewObjectUrls = [];
+        let folderCache = loadFolderCache();
+        let lastPreparedReport = null;
+        let cachedKopImage = null; // Cache KOP header image across uploads
+
+        // DOM references
+        const dom = {
+            netPill: document.getElementById('netPill'),
+            netText: document.getElementById('netText'),
+            btnLogout: document.getElementById('btnLogout'),
+            reauthBanner: document.getElementById('reauthBanner'),
+            btnReauth: document.getElementById('btnReauth'),
+            btnAuth: document.getElementById('btnAuth'),
+            btnAuthText: document.getElementById('btnAuthText'),
+            appInterface: document.getElementById('appInterface'),
+            dropzone: document.getElementById('dropzone'),
+            photos: document.getElementById('photos'),
+            previewStrip: document.getElementById('previewStrip'),
+            previewInfo: document.getElementById('previewInfo'),
+            previewSummary: document.getElementById('previewSummary'),
+            btnClearFiles: document.getElementById('btnClearFiles'),
+            fallbackDate: document.getElementById('fallbackDate'),
+            fallbackTimeStart: document.getElementById('fallbackTimeStart'),
+            fallbackTimeEnd: document.getElementById('fallbackTimeEnd'),
+            description: document.getElementById('description'),
+            charCount: document.getElementById('charCount'),
+            charCounterWrap: document.getElementById('charCounterWrap'),
+            draftHint: document.getElementById('draftHint'),
+            btnUpload: document.getElementById('btnUpload'),
+            btnUploadText: document.getElementById('btnUploadText'),
+            statusCard: document.getElementById('statusCard'),
+            status: document.getElementById('status'),
+            progressTrack: document.getElementById('progressTrack'),
+            progressFill: document.getElementById('progressFill'),
+            recoveryActions: document.getElementById('recoveryActions'),
+            btnRetryUpload: document.getElementById('btnRetryUpload'),
+            btnDownloadLocal: document.getElementById('btnDownloadLocal'),
+            canvas: document.getElementById('canvas'),
+            modalOverlay: document.getElementById('modalOverlay'),
+            confDate: document.getElementById('confDate'),
+            confTime: document.getElementById('confTime'),
+            confCount: document.getElementById('confCount'),
+            confDesc: document.getElementById('confDesc'),
+            confDescRow: document.getElementById('confDescRow'),
+            btnConfCancel: document.getElementById('btnConfCancel'),
+            btnConfProceed: document.getElementById('btnConfProceed'),
+            toastContainer: document.getElementById('toastContainer')
+        };
+
+        // ====== Safe Storage Helpers ======
+        function safeStorageGet(key) {
+            try { return localStorage.getItem(key); } catch { return null; }
+        }
+        function safeStorageSet(key, value) {
+            try { localStorage.setItem(key, value); } catch { /* ignore quota / private mode */ }
+        }
+        function safeStorageRemove(key) {
+            try { localStorage.removeItem(key); } catch { /* ignore */ }
         }
 
-        tokenClient = google.accounts.oauth2.initTokenClient({
-            client_id: CLIENT_ID,
-            scope: SCOPES,
-            callback: (tokenResponse) => {
-                if (tokenResponse && tokenResponse.access_token) {
-                    accessToken = tokenResponse.access_token;
-                    let expiryTime = Date.now() + (tokenResponse.expires_in * 1000);
-                    localStorage.setItem('gdrive_token', accessToken);
-                    localStorage.setItem('gdrive_token_expiry', expiryTime.toString());
+        function loadFolderCache() {
+            try {
+                const raw = safeStorageGet(STORAGE_FOLDERS);
+                return raw ? JSON.parse(raw) : {};
+            } catch {
+                return {};
+            }
+        }
+        function saveFolderCache() {
+            safeStorageSet(STORAGE_FOLDERS, JSON.stringify(folderCache));
+        }
 
-                    document.getElementById('btnAuth').style.display = 'none';
-                    document.getElementById('appInterface').style.display = 'block';
-                    document.getElementById('btnUpload').style.display = 'block';
-                    logStatus("Login berhasil. Sesi akan bertahan selama 1 jam.");
+        // ====== UI Feedback Helpers ======
+        function showToast(message, type = 'info', duration = 3600) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            dom.toastContainer.appendChild(toast);
+            setTimeout(() => {
+                toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translate3d(0, -10px, 0) scale(0.95)';
+                setTimeout(() => toast.remove(), 260);
+            }, duration);
+        }
+
+        function logStatus(msg, options = {}) {
+            const { loading = false, type = 'info', progress = null, showRecovery = false } = options;
+            dom.statusCard.classList.add('show');
+            dom.statusCard.classList.remove('is-success', 'is-error');
+            if (type === 'success') dom.statusCard.classList.add('is-success');
+            if (type === 'error') dom.statusCard.classList.add('is-error');
+
+            dom.status.textContent = msg;
+            dom.status.classList.toggle('loading', loading);
+
+            if (typeof progress === 'number') {
+                dom.progressTrack.classList.add('show');
+                dom.progressFill.style.width = `${Math.max(0, Math.min(100, progress))}%`;
+            } else {
+                dom.progressTrack.classList.remove('show');
+                dom.progressFill.style.width = '0%';
+            }
+
+            dom.recoveryActions.classList.toggle('show', Boolean(showRecovery && lastPreparedReport));
+        }
+
+        function setUploadButtonState(busy, label = 'Susun Laporan A3 & Unggah') {
+            isBusy = busy;
+            dom.btnUpload.disabled = busy;
+            dom.photos.disabled = busy;
+            dom.btnClearFiles.disabled = busy;
+            dom.btnUploadText.textContent = label;
+            const existingSpinner = dom.btnUpload.querySelector('.spinner');
+            const iconSvg = dom.btnUpload.querySelector('svg');
+            if (busy) {
+                if (iconSvg) iconSvg.style.display = 'none';
+                if (!existingSpinner) {
+                    const sp = document.createElement('span');
+                    sp.className = 'spinner';
+                    sp.setAttribute('aria-hidden', 'true');
+                    dom.btnUpload.insertBefore(sp, dom.btnUploadText);
                 }
+            } else {
+                if (existingSpinner) existingSpinner.remove();
+                if (iconSvg) iconSvg.style.display = '';
+            }
+        }
+
+        // ====== Liquid Ripple Effect ======
+        document.addEventListener('pointerdown', (e) => {
+            const btn = e.target.closest('.glass-btn');
+            if (!btn || btn.disabled) return;
+            const rect = btn.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const ripple = document.createElement('span');
+            ripple.className = 'liquid-ripple';
+            ripple.style.width = ripple.style.height = `${size}px`;
+            ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+            ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+            btn.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 650);
+        });
+
+        // ====== Network Quality & Online Monitor ======
+        function getConnection() {
+            return navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+        }
+
+        function isSlowConnection() {
+            const conn = getConnection();
+            if (!conn) return false;
+            return Boolean(
+                conn.saveData ||
+                conn.effectiveType === 'slow-2g' ||
+                conn.effectiveType === '2g' ||
+                conn.effectiveType === '3g' ||
+                (typeof conn.downlink === 'number' && conn.downlink > 0 && conn.downlink < 1.5)
+            );
+        }
+
+        function updateNetworkStatus() {
+            dom.netPill.classList.remove('is-slow', 'is-offline');
+            if (!navigator.onLine) {
+                dom.netPill.classList.add('is-offline');
+                dom.netText.textContent = 'Offline';
+                return;
+            }
+            const conn = getConnection();
+            if (isSlowConnection()) {
+                dom.netPill.classList.add('is-slow');
+                const label = conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : 'Lambat';
+                dom.netText.textContent = `Hemat (${label})`;
+                return;
+            }
+            dom.netText.textContent = 'Online';
+        }
+
+        window.addEventListener('online', () => {
+            updateNetworkStatus();
+            showToast('Koneksi kembali online.', 'success', 2600);
+            if (!tokenClient) initGsiSafe();
+        });
+        window.addEventListener('offline', () => {
+            updateNetworkStatus();
+            showToast('Koneksi terputus. Draft Anda tetap tersimpan.', 'warning', 3600);
+        });
+        const connObj = getConnection();
+        if (connObj && typeof connObj.addEventListener === 'function') {
+            connObj.addEventListener('change', updateNetworkStatus);
+        }
+        updateNetworkStatus();
+
+        // ====== Draft Auto-Save (Survives reloads / slow drops) ======
+        let draftTimer = null;
+        function updateCharCounter() {
+            const len = dom.description.value.length;
+            dom.charCount.textContent = len;
+            dom.charCounterWrap.classList.toggle('near-limit', len >= 420 && len < MAX_DESC_LENGTH);
+            dom.charCounterWrap.classList.toggle('at-limit', len >= MAX_DESC_LENGTH);
+        }
+
+        function saveDraft() {
+            clearTimeout(draftTimer);
+            draftTimer = setTimeout(() => {
+                const payload = {
+                    description: dom.description.value,
+                    fallbackDate: dom.fallbackDate.value,
+                    fallbackTimeStart: dom.fallbackTimeStart.value,
+                    fallbackTimeEnd: dom.fallbackTimeEnd.value
+                };
+                if (payload.description || payload.fallbackDate || payload.fallbackTimeStart || payload.fallbackTimeEnd) {
+                    safeStorageSet(STORAGE_DRAFT, JSON.stringify(payload));
+                    dom.draftHint.textContent = 'Draft tersimpan';
+                } else {
+                    safeStorageRemove(STORAGE_DRAFT);
+                    dom.draftHint.textContent = '';
+                }
+            }, 300);
+        }
+
+        function restoreDraft() {
+            try {
+                const raw = safeStorageGet(STORAGE_DRAFT);
+                if (!raw) return;
+                const d = JSON.parse(raw);
+                if (d.description) dom.description.value = d.description.slice(0, MAX_DESC_LENGTH);
+                if (d.fallbackDate) dom.fallbackDate.value = d.fallbackDate;
+                if (d.fallbackTimeStart) dom.fallbackTimeStart.value = d.fallbackTimeStart;
+                if (d.fallbackTimeEnd) dom.fallbackTimeEnd.value = d.fallbackTimeEnd;
+                updateCharCounter();
+                if (d.description || d.fallbackDate || d.fallbackTimeStart || d.fallbackTimeEnd) {
+                    dom.draftHint.textContent = 'Draft dipulihkan';
+                }
+            } catch { /* ignore */ }
+        }
+
+        function clearDescriptionDraft() {
+            try {
+                const raw = safeStorageGet(STORAGE_DRAFT);
+                if (!raw) return;
+                const d = JSON.parse(raw);
+                d.description = '';
+                if (d.fallbackDate || d.fallbackTimeStart || d.fallbackTimeEnd) {
+                    safeStorageSet(STORAGE_DRAFT, JSON.stringify(d));
+                } else {
+                    safeStorageRemove(STORAGE_DRAFT);
+                }
+                dom.draftHint.textContent = '';
+            } catch {
+                safeStorageRemove(STORAGE_DRAFT);
+            }
+        }
+
+        dom.description.addEventListener('input', () => {
+            updateCharCounter();
+            saveDraft();
+        });
+        dom.fallbackDate.addEventListener('change', saveDraft);
+        dom.fallbackTimeStart.addEventListener('change', saveDraft);
+        dom.fallbackTimeEnd.addEventListener('change', saveDraft);
+        restoreDraft();
+
+        // ====== Photo Preview & Drag-and-Drop ======
+        function revokePreviewUrls() {
+            for (const url of previewObjectUrls) {
+                try { URL.revokeObjectURL(url); } catch { /* ignore */ }
+            }
+            previewObjectUrls = [];
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes) return '0 KB';
+            if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        function renderPhotoPreview() {
+            revokePreviewUrls();
+            dom.previewStrip.innerHTML = '';
+            const files = Array.from(dom.photos.files || []);
+            if (files.length === 0) {
+                dom.previewStrip.classList.remove('has-files');
+                dom.previewInfo.classList.remove('has-files');
+                return;
+            }
+
+            const totalBytes = files.reduce((sum, f) => sum + (f.size || 0), 0);
+            const maxThumbs = 6;
+            files.slice(0, maxThumbs).forEach((file, idx) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'preview-thumb';
+                wrap.style.animationDelay = `${Math.min(idx * 45, 220)}ms`;
+                const img = document.createElement('img');
+                img.alt = file.name;
+                img.loading = 'lazy';
+                img.decoding = 'async';
+                const url = URL.createObjectURL(file);
+                previewObjectUrls.push(url);
+                img.src = url;
+                img.onerror = () => {
+                    wrap.innerHTML = '<span style="display:flex;align-items:center;justify-content:center;height:100%;font-size:0.65rem;color:#fca5a5;padding:4px;text-align:center;">Gagal</span>';
+                };
+                wrap.appendChild(img);
+                dom.previewStrip.appendChild(wrap);
+            });
+
+            if (files.length > maxThumbs) {
+                const more = document.createElement('div');
+                more.className = 'preview-more';
+                more.textContent = `+${files.length - maxThumbs}`;
+                dom.previewStrip.appendChild(more);
+            }
+
+            dom.previewSummary.textContent = `${files.length} foto • ${formatBytes(totalBytes)}`;
+            dom.previewStrip.classList.add('has-files');
+            dom.previewInfo.classList.add('has-files');
+        }
+
+        dom.photos.addEventListener('change', () => {
+            lastPreparedReport = null;
+            dom.recoveryActions.classList.remove('show');
+            renderPhotoPreview();
+        });
+
+        dom.btnClearFiles.addEventListener('click', () => {
+            if (isBusy) return;
+            dom.photos.value = '';
+            lastPreparedReport = null;
+            dom.recoveryActions.classList.remove('show');
+            renderPhotoPreview();
+        });
+
+        ['dragenter', 'dragover'].forEach((evt) => {
+            dom.dropzone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dom.dropzone.classList.add('is-dragover');
+            });
+        });
+        ['dragleave', 'drop'].forEach((evt) => {
+            dom.dropzone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dom.dropzone.classList.remove('is-dragover');
+            });
+        });
+        dom.dropzone.addEventListener('drop', (e) => {
+            if (isBusy) return;
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                try {
+                    const dt = new DataTransfer();
+                    Array.from(e.dataTransfer.files).forEach((file) => {
+                        if (file.type.startsWith('image/')) dt.items.add(file);
+                    });
+                    if (dt.files.length > 0) {
+                        dom.photos.files = dt.files;
+                        renderPhotoPreview();
+                    }
+                } catch { /* fallback to native click picker */ }
             }
         });
-    };
 
-    document.getElementById('btnAuth').onclick = () => { tokenClient.requestAccessToken(); };
-
-    function logStatus(msg, isLoading = false) {
-        const statusEl = document.getElementById('status');
-        statusEl.innerText = msg;
-        if (isLoading) {
-            statusEl.classList.add('loading');
-        } else {
-            statusEl.classList.remove('loading');
+        // ====== Session & Resilient Google Auth ======
+        function isTokenValid() {
+            return Boolean(accessToken && tokenExpiry && Date.now() < parseInt(tokenExpiry, 10) - 15000);
         }
-    }
 
-    function askUserConfirmation(dateString, timeString) {
-        return new Promise((resolve) => {
-            const overlay = document.getElementById('modalOverlay');
-            document.getElementById('confDate').innerText = dateString;
-            document.getElementById('confTime').innerText = timeString;
-            overlay.style.display = 'flex';
+        function showLoggedInUI() {
+            dom.btnAuth.classList.add('hidden');
+            dom.reauthBanner.classList.remove('show');
+            dom.appInterface.classList.add('show');
+            dom.btnUpload.classList.add('show');
+            dom.btnLogout.style.display = 'inline-flex';
+        }
 
-            document.getElementById('btnConfProceed').onclick = () => {
-                overlay.style.display = 'none';
-                resolve(true); 
-            };
-            
-            document.getElementById('btnConfCancel').onclick = () => {
-                overlay.style.display = 'none';
-                resolve(false); 
-            };
-        });
-    }
+        function showLoggedOutUI(preserveForm = false) {
+            if (preserveForm && dom.appInterface.classList.contains('show')) {
+                dom.reauthBanner.classList.add('show');
+                return;
+            }
+            dom.btnAuth.classList.remove('hidden');
+            dom.reauthBanner.classList.remove('show');
+            dom.appInterface.classList.remove('show');
+            dom.btnUpload.classList.remove('show');
+            dom.btnLogout.style.display = 'none';
+        }
 
-    function getPhotoExifData(file) {
-        return new Promise((resolve) => {
-            EXIF.getData(file, function() {
-                let dateStr = EXIF.getTag(this, "DateTimeOriginal");
-                if (dateStr) {
-                    let parts = dateStr.split(" ");
-                    if (parts.length === 2) {
-                        let dParts = parts[0].split(":");
-                        let tParts = parts[1].split(":");
-                        resolve({ 
-                            year: dParts[0], month: dParts[1], day: dParts[2],
-                            hour: tParts[0], minute: tParts[1],
-                            totalMins: parseInt(tParts[0]) * 60 + parseInt(tParts[1])
-                        });
+        function clearAuthToken() {
+            accessToken = null;
+            tokenExpiry = null;
+            safeStorageRemove(STORAGE_TOKEN);
+            safeStorageRemove(STORAGE_EXPIRY);
+        }
+
+        function waitForGsi(timeoutMs = 15000) {
+            if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+                return Promise.resolve(true);
+            }
+            if (gsiReadyPromise) return gsiReadyPromise;
+
+            gsiReadyPromise = new Promise((resolve) => {
+                const start = Date.now();
+                const timer = setInterval(() => {
+                    if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+                        clearInterval(timer);
+                        resolve(true);
+                    } else if (Date.now() - start >= timeoutMs) {
+                        clearInterval(timer);
+                        gsiReadyPromise = null;
+                        resolve(false);
+                    }
+                }, 200);
+            });
+            return gsiReadyPromise;
+        }
+
+        function loadGsiScriptRetry() {
+            return new Promise((resolve) => {
+                if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+                    return resolve(true);
+                }
+                const script = document.createElement('script');
+                script.src = 'https://accounts.google.com/gsi/client';
+                script.async = true;
+                script.defer = true;
+                script.onload = () => resolve(Boolean(window.google && window.google.accounts && window.google.accounts.oauth2));
+                script.onerror = () => resolve(false);
+                document.head.appendChild(script);
+            });
+        }
+
+        function initGsiSafe() {
+            if (!(window.google && window.google.accounts && window.google.accounts.oauth2)) return false;
+            if (tokenClient) return true;
+
+            tokenClient = window.google.accounts.oauth2.initTokenClient({
+                client_id: CLIENT_ID,
+                scope: SCOPES,
+                callback: (tokenResponse) => {
+                    if (tokenResponse && tokenResponse.error) {
+                        showToast(`Login dibatalkan atau gagal: ${tokenResponse.error}`, 'error');
+                        logStatus('Login Google belum selesai. Silakan coba lagi.', { type: 'error' });
                         return;
                     }
-                }
-                resolve(null);
-            });
-        });
-    }
+                    if (tokenResponse && tokenResponse.access_token) {
+                        accessToken = tokenResponse.access_token;
+                        const expiresIn = Number(tokenResponse.expires_in) || 3600;
+                        const expiryTime = Date.now() + expiresIn * 1000;
+                        tokenExpiry = expiryTime.toString();
+                        safeStorageSet(STORAGE_TOKEN, accessToken);
+                        safeStorageSet(STORAGE_EXPIRY, tokenExpiry);
 
-    async function createReportImage(files, description, dateData, timeString) {
-        const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
-        
-        const A3_WIDTH = 1754; 
-        const A3_HEIGHT = 2480;
-        const MARGIN = 60; 
-        
-        canvas.width = A3_WIDTH; canvas.height = A3_HEIGHT;
-
-        ctx.fillStyle = 'white';
-        ctx.fillRect(0, 0, A3_WIDTH, A3_HEIGHT);
-
-        // MEMUAT GAMBAR KOP MURNI SECARA OTOMATIS
-        let kopImg = await new Promise((resolve) => {
-            let img = new Image();
-            img.onload = () => resolve(img);
-            img.onerror = () => resolve(null);
-            img.src = "KOP LAPORAN SKP ORGANIZER.jpg";
-        });
-
-        // MENGGAMBAR KOP DARI UJUNG KE UJUNG KANVAS
-        let kopHeight = 0;
-        if (kopImg) {
-            kopHeight = Math.floor(A3_WIDTH * (kopImg.height / kopImg.width));
-            ctx.drawImage(kopImg, 0, 0, A3_WIDTH, kopHeight);
-        }
-
-        // WATERMARK (Di tengah bawah dokumen)
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = 'italic 24px "Poppins", "Segoe UI", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText("Daily Activity Report Organizer, develop by : @anwawn | 2K26", A3_WIDTH / 2, A3_HEIGHT - 40);
-        ctx.textAlign = 'left';
-
-        // KALKULASI RUANG KANVAS DINAMIS: 90% FOTO, 10% TEKS DESKRIPSI
-        let startY = kopHeight > 0 ? kopHeight + (MARGIN / 2) : MARGIN;
-        let bottomSpace = 80; 
-        
-        let AVAILABLE_HEIGHT = A3_HEIGHT - startY - bottomSpace;
-        const CONTENT_WIDTH = A3_WIDTH - (MARGIN * 2);
-        
-        // Pembagian ruang 90% untuk foto
-        const photoAreaHeight = Math.floor(AVAILABLE_HEIGHT * 0.90); 
-        const textAreaHeight = AVAILABLE_HEIGHT - photoAreaHeight;
-
-        let images = [];
-        for (let file of files) {
-            let img = await new Promise((resolve) => {
-                let image = new Image();
-                let objectUrl = URL.createObjectURL(file);
-                image.onload = () => {
-                    URL.revokeObjectURL(objectUrl);
-                    resolve(image);
-                };
-                image.src = objectUrl;
-            });
-            images.push(img);
-        }
-
-        let paddingGap = 16;
-        let borderRadius = 20;
-        
-        let low = 50;   
-        let high = 1500; 
-        let finalRows = [];
-        let finalTotalHeight = 0;
-
-        for (let iter = 0; iter < 50; iter++) {
-            let mid = (low + high) / 2; 
-            let tempRows = [];
-            let currentRow = [];
-            let currentRatio = 0;
-
-            for (let i = 0; i < images.length; i++) {
-                let ratio = images[i].width / images[i].height;
-                currentRow.push({ img: images[i], ratio: ratio });
-                currentRatio += ratio;
-
-                let h_justified = (CONTENT_WIDTH - paddingGap * (currentRow.length - 1)) / currentRatio;
-
-                if (h_justified <= mid || i === images.length - 1) {
-                    tempRows.push({ items: currentRow, ratio: currentRatio, h: h_justified });
-                    currentRow = [];
-                    currentRatio = 0;
-                }
-            }
-
-            if (tempRows.length > 1) {
-                let prevH = tempRows[tempRows.length - 2].h;
-                if (tempRows[tempRows.length - 1].h > prevH * 1.3) {
-                    tempRows[tempRows.length - 1].h = prevH;
-                    tempRows[tempRows.length - 1].isCentered = true; 
-                }
-            } else if (tempRows.length === 1 && tempRows[0].h > photoAreaHeight * 0.7) {
-                tempRows[0].h = photoAreaHeight * 0.7;
-                tempRows[0].isCentered = true;
-            }
-
-            let totalH = tempRows.reduce((sum, r) => sum + r.h, 0) + paddingGap * (tempRows.length - 1);
-
-            if (totalH <= photoAreaHeight) {
-                finalRows = tempRows;
-                finalTotalHeight = totalH;
-                low = mid; 
-            } else {
-                high = mid;
-            }
-        }
-
-        if (finalRows.length === 0) finalRows = [{ items: images.map(img => ({img, ratio: img.width/img.height})), h: photoAreaHeight/3, ratio: images.reduce((sum, img)=>sum+img.width/img.height,0), isCentered: true }];
-
-        let currentY = startY;
-        if (finalTotalHeight < photoAreaHeight) {
-            currentY = startY + (photoAreaHeight - finalTotalHeight) / 2;
-        }
-
-        for (let r = 0; r < finalRows.length; r++) {
-            let row = finalRows[r];
-            let h = row.h;
-            let currentX = MARGIN;
-            
-            if (row.isCentered) {
-                let rowW = row.items.reduce((sum, item) => sum + (h * item.ratio), 0) + paddingGap * (row.items.length - 1);
-                currentX = MARGIN + (CONTENT_WIDTH - rowW) / 2;
-            }
-
-            for (let i = 0; i < row.items.length; i++) {
-                let item = row.items[i];
-                let w = h * item.ratio; 
-
-                ctx.save();
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
-                ctx.shadowBlur = 15;
-                ctx.shadowOffsetX = 3;
-                ctx.shadowOffsetY = 6;
-                ctx.fillStyle = 'white';
-                ctx.beginPath();
-                ctx.roundRect(currentX, currentY, w, h, borderRadius);
-                ctx.fill();
-                ctx.restore();
-
-                ctx.save();
-                ctx.beginPath();
-                ctx.roundRect(currentX, currentY, w, h, borderRadius);
-                ctx.clip();
-                ctx.drawImage(item.img, currentX, currentY, w, h);
-                ctx.restore();
-
-                currentX += w + paddingGap;
-            }
-            currentY += h + paddingGap;
-        }
-
-        // MENGGAMBAR KOTAK TEKS (Ukuran 10%)
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(MARGIN, startY + photoAreaHeight, CONTENT_WIDTH, textAreaHeight);
-        
-        const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-        const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-        let d = new Date(parseInt(dateData.year), parseInt(dateData.month) - 1, parseInt(dateData.day));
-        let dateString = `${days[d.getDay()]}, ${dateData.day} ${months[d.getMonth()]} ${dateData.year}`;
-
-        // Mengatur padding & font agar muat di area 10%
-        let textY = startY + photoAreaHeight + 40;
-        let paddingX = MARGIN + 40;
-
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 32px "Poppins", "Segoe UI", sans-serif';
-        ctx.fillText(dateString, paddingX, textY);
-        
-        textY += 40; 
-        ctx.fillStyle = '#334155';
-        ctx.font = '600 28px "Poppins", "Segoe UI", sans-serif';
-        ctx.fillText(timeString, paddingX, textY);
-
-        textY += 45; 
-        ctx.fillStyle = '#1e293b';
-        ctx.font = '28px "Poppins", "Segoe UI", sans-serif';
-        
-        let words = description.split(' ');
-        let line = ''; 
-        const maxWidth = CONTENT_WIDTH - 80;
-        const lineHeight = 36;
-
-        for(let n = 0; n < words.length; n++) {
-            let testLine = line + words[n] + ' ';
-            let metrics = ctx.measureText(testLine);
-            if (metrics.width > maxWidth && n > 0) {
-                ctx.fillText(line, paddingX, textY);
-                line = words[n] + ' '; textY += lineHeight;
-            } else {
-                line = testLine;
-            }
-        }
-        ctx.fillText(line, paddingX, textY);
-
-        return new Promise(resolve => {
-            canvas.toBlob(blob => resolve(blob), 'image/jpeg', 0.78);
-        });
-    }
-
-    async function fetchDrive(url, options = {}) {
-        options.headers = { ...options.headers, 'Authorization': `Bearer ${accessToken}` };
-        let res = await fetch(url, options);
-        if (res.status === 401) {
-            localStorage.removeItem('gdrive_token');
-            localStorage.removeItem('gdrive_token_expiry');
-            alert("Sesi login Google Anda telah kedaluwarsa. Aplikasi akan dimuat ulang secara otomatis.");
-            window.location.reload();
-            throw new Error("Sesi login telah berakhir.");
-        }
-        return await res.json();
-    }
-
-    async function getOrCreateFolder(folderName, parentId = 'root') {
-        let q = `name='${folderName}' and mimeType='application/vnd.google-apps.folder' and '${parentId}' in parents and trashed=false`;
-        let res = await fetchDrive(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id)`);
-        
-        if (res.files && res.files.length > 0) return res.files[0].id;
-
-        let createRes = await fetchDrive('https://www.googleapis.com/drive/v3/files', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: folderName, mimeType: 'application/vnd.google-apps.folder', parents: [parentId] })
-        });
-        return createRes.id;
-    }
-
-    async function updateOrCreateTxt(folderIdHari, folderIdBulan, dateData, timeString, desc) {
-        let txtFilename = `Deskripsi_${dateData.year}${dateData.month}${dateData.day}.txt`;
-        let q = `name='${txtFilename}' and mimeType='text/plain' and '${folderIdHari}' in parents and trashed=false`;
-        let searchRes = await fetchDrive(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id)`);
-        
-        let linkBulan = `https://drive.google.com/drive/folders/${folderIdBulan}`;
-        let linkHari = `https://drive.google.com/drive/folders/${folderIdHari}`;
-        
-        let newEntry = `=================================\nWaktu: ${timeString}\nDeskripsi:\n${desc}`;
-        
-        let linkText = `\n\n---------------------------------\n[ TAUTAN FOLDER DRIVE ]\n📁 Folder Bulan:\n${linkBulan}\n\n📁 Folder Hari:\n${linkHari}`;
-
-        if (searchRes.files && searchRes.files.length > 0) {
-            let fileId = searchRes.files[0].id;
-            let contentRes = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
-                headers: { 'Authorization': `Bearer ${accessToken}` }
-            });
-            let oldContent = await contentRes.text();
-            
-            let marker = "---------------------------------\n[ TAUTAN FOLDER DRIVE ]";
-            let fallbackMarker = "[ Tautan Akses Folder Drive ]";
-            let cleanContent = oldContent;
-            
-            if (oldContent.includes(marker)) {
-                cleanContent = oldContent.substring(0, oldContent.indexOf(marker)).trimEnd();
-            } else if (oldContent.includes(fallbackMarker)) {
-                cleanContent = oldContent.substring(0, oldContent.indexOf(fallbackMarker)).trimEnd();
-            }
-            
-            let finalContent = cleanContent + '\n\n' + newEntry + linkText;
-
-            await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`, {
-                method: 'PATCH',
-                headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'text/plain' },
-                body: finalContent
-            });
-        } else {
-            let initialContent = `REKAPITULASI DESKRIPSI KEGIATAN\nTanggal: ${dateData.day}-${dateData.month}-${dateData.year}\n\n` + newEntry + linkText;
-            let metadata = { name: txtFilename, parents: [folderIdHari], mimeType: 'text/plain' };
-            let formData = new FormData();
-            formData.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-            formData.append('file', new Blob([initialContent], { type: 'text/plain' }));
-
-            await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
-                method: 'POST',
-                headers: { 'Authorization': `Bearer ${accessToken}` },
-                body: formData
-            });
-        }
-    }
-
-    async function uploadToDrive(blob, filename, folderId) {
-        let metadata = { name: filename, parents: [folderId] };
-        let formData = new FormData();
-        formData.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-        formData.append('file', blob);
-
-        let res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${accessToken}` },
-            body: formData
-        });
-        return await res.json();
-    }
-
-    document.getElementById('btnUpload').onclick = async () => {
-        let currentExpiry = localStorage.getItem('gdrive_token_expiry');
-        if (!accessToken || !currentExpiry || Date.now() >= parseInt(currentExpiry)) {
-            alert("Sesi login Anda telah kedaluwarsa. Aplikasi akan dimuat ulang secara otomatis.");
-            localStorage.removeItem('gdrive_token');
-            localStorage.removeItem('gdrive_token_expiry');
-            window.location.reload();
-            return;
-        }
-
-        const files = document.getElementById('photos').files;
-        const desc = document.getElementById('description').value;
-        const fallbackDate = document.getElementById('fallbackDate').value;
-        const fallbackTimeStart = document.getElementById('fallbackTimeStart').value;
-        const fallbackTimeEnd = document.getElementById('fallbackTimeEnd').value;
-        const btn = document.getElementById('btnUpload');
-
-        if (files.length === 0) return alert('Pilih minimal 1 foto kegiatan!');
-
-        btn.disabled = true;
-        btn.innerText = "Memindai Data...";
-        
-        try {
-            logStatus("Memindai data waktu pada foto...", true);
-            
-            let allExifs = [];
-            for (let i = 0; i < files.length; i++) {
-                let file = files[i];
-                let e = await getPhotoExifData(file);
-                allExifs.push({ file: file, exif: e, originalIndex: i });
-            }
-
-            let targetDate;
-            let exifMajorityDate = null;
-            let timeString = "";
-            let hasAnyExif = allExifs.some(item => item.exif !== null);
-            
-            if (hasAnyExif) {
-                let dateCounts = {};
-                for (let item of allExifs) {
-                    if (item.exif) {
-                        let dStr = `${item.exif.year}-${item.exif.month}-${item.exif.day}`;
-                        dateCounts[dStr] = (dateCounts[dStr] || 0) + 1;
+                        showLoggedInUI();
+                        const mins = Math.round(expiresIn / 60);
+                        logStatus(`Login berhasil. Sesi aktif ±${mins} menit.`, { type: 'success' });
+                        showToast('Login Google Drive berhasil!', 'success', 2600);
                     }
-                }
-                
-                let maxCount = 0;
-                let majorityDateStr = "";
-                for (let dStr in dateCounts) {
-                    if (dateCounts[dStr] > maxCount) {
-                        maxCount = dateCounts[dStr];
-                        majorityDateStr = dStr;
-                    }
-                }
-                
-                let parts = majorityDateStr.split('-');
-                exifMajorityDate = { year: parts[0], month: parts[1], day: parts[2] };
-            }
-
-            if (fallbackDate) {
-                let d = new Date(fallbackDate);
-                targetDate = {
-                    year: d.getFullYear().toString(),
-                    month: ('0' + (d.getMonth() + 1)).slice(-2),
-                    day: ('0' + d.getDate()).slice(-2)
-                };
-            } else if (exifMajorityDate) {
-                targetDate = exifMajorityDate;
-            } else {
-                throw new Error("Tidak ada data waktu di foto. Mohon isi kolom Tanggal manual.");
-            }
-
-            let validTimes = [];
-            let filesToRender = []; 
-
-            if (hasAnyExif && exifMajorityDate) {
-                let validItems = allExifs.filter(item => 
-                    item.exif && 
-                    item.exif.year === exifMajorityDate.year && 
-                    item.exif.month === exifMajorityDate.month && 
-                    item.exif.day === exifMajorityDate.day
-                );
-                
-                validItems.sort((a, b) => a.exif.totalMins - b.exif.totalMins);
-                validTimes = validItems.map(item => item.exif);
-                
-                let nonMajorityOrNoExif = allExifs.filter(item => 
-                    !item.exif || 
-                    item.exif.year !== exifMajorityDate.year || 
-                    item.exif.month !== exifMajorityDate.month || 
-                    item.exif.day !== exifMajorityDate.day
-                );
-                
-                filesToRender = validItems.map(item => item.file).concat(nonMajorityOrNoExif.map(item => item.file));
-            } else {
-                filesToRender = Array.from(files);
-            }
-
-            let startTimeStr = "";
-            let endTimeStr = "";
-            
-            if (fallbackTimeStart) {
-                let sParts = fallbackTimeStart.split(':');
-                startTimeStr = `${sParts[0]}.${sParts[1]}`;
-            } else if (validTimes.length > 0) {
-                let first = validTimes[0];
-                startTimeStr = `${first.hour}.${first.minute}`;
-            }
-            
-            if (fallbackTimeEnd) {
-                let eParts = fallbackTimeEnd.split(':');
-                endTimeStr = `${eParts[0]}.${eParts[1]}`;
-            } else if (validTimes.length > 0) {
-                let last = validTimes[validTimes.length - 1];
-                if (!fallbackTimeStart && !fallbackTimeEnd) {
-                    let first = validTimes[0];
-                    let diff = last.totalMins - first.totalMins;
-                    if (diff < 60) {
-                        endTimeStr = ""; 
+                },
+                error_callback: (err) => {
+                    if (err && err.type === 'popup_closed') {
+                        showToast('Jendela login ditutup sebelum selesai.', 'warning', 2800);
                     } else {
-                        endTimeStr = `${last.hour}.${last.minute}`;
+                        showToast('Gagal membuka login Google. Periksa koneksi / pop-up blocker.', 'error', 3600);
                     }
-                } else {
-                    endTimeStr = `${last.hour}.${last.minute}`;
+                }
+            });
+            return true;
+        }
+
+        async function triggerGoogleLogin() {
+            if (!navigator.onLine) {
+                showToast('Tidak ada koneksi internet untuk login Google.', 'error');
+                logStatus('Anda sedang offline. Aktifkan internet untuk login Google Drive.', { type: 'error' });
+                return;
+            }
+
+            dom.btnAuth.disabled = true;
+            dom.btnReauth.disabled = true;
+            const originalText = dom.btnAuthText.textContent;
+            dom.btnAuthText.textContent = 'Menyiapkan Login...';
+
+            try {
+                let ok = initGsiSafe();
+                if (!ok) {
+                    logStatus('Menunggu layanan Google (koneksi lambat)...', { loading: true });
+                    ok = await waitForGsi(8000);
+                    if (!ok) {
+                        ok = await loadGsiScriptRetry();
+                    }
+                    if (ok) ok = initGsiSafe();
+                }
+
+                if (!ok || !tokenClient) {
+                    showToast('Layanan login Google belum termuat. Periksa koneksi & coba lagi.', 'error', 4200);
+                    logStatus('Gagal memuat Google Login karena koneksi lambat/terblokir. Klik Login lagi.', { type: 'error' });
+                    return;
+                }
+
+                tokenClient.requestAccessToken();
+            } finally {
+                dom.btnAuth.disabled = false;
+                dom.btnReauth.disabled = false;
+                dom.btnAuthText.textContent = originalText;
+            }
+        }
+
+        dom.btnAuth.addEventListener('click', triggerGoogleLogin);
+        dom.btnReauth.addEventListener('click', triggerGoogleLogin);
+
+        dom.btnLogout.addEventListener('click', () => {
+            if (isBusy) {
+                showToast('Tunggu proses unggah selesai dulu.', 'warning');
+                return;
+            }
+            const tokenToRevoke = accessToken;
+            clearAuthToken();
+            folderCache = {};
+            saveFolderCache();
+            lastPreparedReport = null;
+            dom.recoveryActions.classList.remove('show');
+            showLoggedOutUI(false);
+            logStatus('Anda telah keluar dari sesi Google Drive.');
+            if (tokenToRevoke && window.google?.accounts?.oauth2?.revoke) {
+                try { window.google.accounts.oauth2.revoke(tokenToRevoke); } catch { /* ignore */ }
+            }
+        });
+
+        // Initial auth check immediately (no waiting for slow fonts/resources)
+        if (isTokenValid()) {
+            showLoggedInUI();
+            logStatus('Sesi aktif. Anda siap membuat laporan.');
+        } else if (accessToken) {
+            clearAuthToken();
+        }
+        waitForGsi(12000).then((ok) => { if (ok) initGsiSafe(); });
+
+        // Preload KOP image lazily in background when browser is idle
+        if (typeof requestIdleCallback === 'function') {
+            requestIdleCallback(() => { loadKopImage(); }, { timeout: 4000 });
+        } else {
+            setTimeout(() => { loadKopImage(); }, 1200);
+        }
+
+        // ====== Modal Confirmation ======
+        function askUserConfirmation(dateString, timeString, photoCount, descText) {
+            return new Promise((resolve) => {
+                dom.confDate.textContent = dateString;
+                dom.confTime.textContent = timeString;
+                dom.confCount.textContent = `${photoCount} foto`;
+
+                const trimmed = (descText || '').trim();
+                dom.confDescRow.style.display = 'block';
+                dom.confDesc.textContent = trimmed
+                    ? (trimmed.length > 140 ? `${trimmed.slice(0, 140)}…` : trimmed)
+                    : '(Tanpa deskripsi)';
+
+                dom.modalOverlay.classList.add('show');
+                dom.btnConfProceed.focus();
+
+                let settled = false;
+                const finish = (result) => {
+                    if (settled) return;
+                    settled = true;
+                    dom.modalOverlay.classList.remove('show');
+                    dom.modalOverlay.removeEventListener('click', onBackdrop);
+                    document.removeEventListener('keydown', onKeyDown);
+                    resolve(result);
+                };
+
+                const onBackdrop = (e) => {
+                    if (e.target === dom.modalOverlay) finish(false);
+                };
+                const onKeyDown = (e) => {
+                    if (e.key === 'Escape') finish(false);
+                    if (e.key === 'Enter' && document.activeElement !== dom.btnConfCancel) finish(true);
+                };
+
+                dom.btnConfProceed.onclick = () => finish(true);
+                dom.btnConfCancel.onclick = () => finish(false);
+                dom.modalOverlay.addEventListener('click', onBackdrop);
+                document.addEventListener('keydown', onKeyDown);
+            });
+        }
+
+        // ====== Ultra-fast Zero-Dependency JPEG EXIF Parser ======
+        async function getPhotoExifData(file) {
+            try {
+                if (file && file.type && file.type !== 'image/jpeg' && file.type !== 'image/jpg') {
+                    return null;
+                }
+                const slice = file.slice(0, 128 * 1024);
+                const buffer = await slice.arrayBuffer();
+                const view = new DataView(buffer);
+
+                if (view.byteLength < 4 || view.getUint16(0, false) !== 0xFFD8) {
+                    return null;
+                }
+
+                let offset = 2;
+                while (offset + 4 <= view.byteLength) {
+                    const marker = view.getUint16(offset, false);
+                    offset += 2;
+                    if (marker === 0xFFDA || marker === 0xFFD9) break;
+                    if (offset + 2 > view.byteLength) break;
+
+                    const size = view.getUint16(offset, false);
+                    if (size < 2 || offset + size > view.byteLength) break;
+
+                    if (marker === 0xFFE1) {
+                        const exifDate = parseExifApp1(view, offset + 2, size - 2);
+                        if (exifDate) return exifDate;
+                    }
+                    offset += size;
+                }
+            } catch {
+                return null;
+            }
+            return null;
+        }
+
+        function parseExifApp1(view, start, length) {
+            if (length < 14) return null;
+            if (
+                view.getUint8(start) !== 0x45 ||
+                view.getUint8(start + 1) !== 0x78 ||
+                view.getUint8(start + 2) !== 0x69 ||
+                view.getUint8(start + 3) !== 0x66 ||
+                view.getUint8(start + 4) !== 0x00 ||
+                view.getUint8(start + 5) !== 0x00
+            ) return null;
+
+            const tiffStart = start + 6;
+            const endian = view.getUint16(tiffStart, false);
+            const little = endian === 0x4949;
+            if (!little && endian !== 0x4D4D) return null;
+
+            const firstIfdOffset = view.getUint32(tiffStart + 4, little);
+            const ifd0 = tiffStart + firstIfdOffset;
+            const maxPos = start + length;
+
+            let exifIfdOffset = null;
+            let dateTimeFallback = null;
+            let orientation = 1;
+
+            const readAscii = (valOffset, count) => {
+                if (valOffset + count > maxPos) return null;
+                let str = '';
+                for (let i = 0; i < count; i++) {
+                    const ch = view.getUint8(valOffset + i);
+                    if (ch === 0) break;
+                    str += String.fromCharCode(ch);
+                }
+                return str;
+            };
+
+            const parseIfd = (ifdPos, isSub) => {
+                if (ifdPos + 2 > maxPos) return null;
+                const entries = view.getUint16(ifdPos, little);
+                let foundOriginal = null;
+                let foundDigitized = null;
+
+                for (let i = 0; i < entries; i++) {
+                    const entryPos = ifdPos + 2 + i * 12;
+                    if (entryPos + 12 > maxPos) break;
+                    const tag = view.getUint16(entryPos, little);
+                    const type = view.getUint16(entryPos + 2, little);
+                    const count = view.getUint32(entryPos + 4, little);
+
+                    if (!isSub && tag === 0x0112 && type === 3 && count === 1) {
+                        orientation = view.getUint16(entryPos + 8, little) || 1;
+                    } else if (!isSub && tag === 0x8769) {
+                        exifIfdOffset = view.getUint32(entryPos + 8, little);
+                    } else if (type === 2 && count >= 19 && (tag === 0x9003 || tag === 0x9004 || tag === 0x0132)) {
+                        const rawValOffset = tiffStart + view.getUint32(entryPos + 8, little);
+                        const txt = readAscii(rawValOffset, count);
+                        if (txt) {
+                            if (tag === 0x9003) foundOriginal = txt;
+                            else if (tag === 0x9004) foundDigitized = txt;
+                            else if (tag === 0x0132 && !dateTimeFallback) dateTimeFallback = txt;
+                        }
+                    }
+                }
+                return foundOriginal || foundDigitized || null;
+            };
+
+            let rawDate = parseIfd(ifd0, false);
+            if (!rawDate && exifIfdOffset !== null) {
+                rawDate = parseIfd(tiffStart + exifIfdOffset, true);
+            }
+            if (!rawDate) rawDate = dateTimeFallback;
+            if (!rawDate) return null;
+
+            const match = rawDate.trim().match(/^(\d{4}):(\d{2}):(\d{2})\s+(\d{2}):(\d{2})/);
+            if (!match) return null;
+
+            const hourNum = parseInt(match[4], 10);
+            const minNum = parseInt(match[5], 10);
+            return {
+                year: match[1],
+                month: match[2],
+                day: match[3],
+                hour: match[4],
+                minute: match[5],
+                totalMins: hourNum * 60 + minNum,
+                orientation
+            };
+        }
+
+        // ====== Safe KOP Image Loader (Cached + Timeout) ======
+        function loadKopImage() {
+            if (cachedKopImage && cachedKopImage.complete && cachedKopImage.naturalWidth > 0) {
+                return Promise.resolve(cachedKopImage);
+            }
+            return new Promise((resolve) => {
+                const img = new Image();
+                let done = false;
+                const timer = setTimeout(() => {
+                    if (done) return;
+                    done = true;
+                    resolve(null);
+                }, KOP_TIMEOUT_MS);
+
+                img.onload = () => {
+                    if (done) return;
+                    done = true;
+                    clearTimeout(timer);
+                    cachedKopImage = img;
+                    resolve(img);
+                };
+                img.onerror = () => {
+                    if (done) return;
+                    done = true;
+                    clearTimeout(timer);
+                    resolve(null);
+                };
+                img.src = KOP_IMAGE_SRC;
+            });
+        }
+
+        // ====== Safe Image Loading (handles errors, EXIF rotation, low RAM) ======
+        async function loadImageSafe(file) {
+            if (typeof createImageBitmap === 'function') {
+                try {
+                    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+                    return {
+                        source: bmp,
+                        width: bmp.width,
+                        height: bmp.height,
+                        cleanup: () => { try { bmp.close(); } catch { /* ignore */ } }
+                    };
+                } catch {
+                    // Fallback to HTMLImageElement
                 }
             }
 
-            if (startTimeStr && endTimeStr) {
-                timeString = `${startTimeStr} - ${endTimeStr} WITA`;
-            } else if (startTimeStr) {
-                timeString = `${startTimeStr} WITA - selesai`;
-            } else if (endTimeStr) {
-                timeString = `Selesai ${endTimeStr} WITA`; 
-            } else {
-                timeString = "(Waktu manual / tidak tercatat)";
-            }
+            return new Promise((resolve) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                const timeout = setTimeout(() => {
+                    URL.revokeObjectURL(url);
+                    resolve(null);
+                }, 15000);
 
-            const daysArr = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-            const monthsArr = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-            let parsedDate = new Date(parseInt(targetDate.year), parseInt(targetDate.month) - 1, parseInt(targetDate.day));
-            let displayDate = `${daysArr[parsedDate.getDay()]}, ${targetDate.day} ${monthsArr[parsedDate.getMonth()]} ${targetDate.year}`;
-
-            logStatus("Menunggu konfirmasi Anda...", false);
-            let userConfirmed = await askUserConfirmation(displayDate, timeString);
-            
-            if (!userConfirmed) {
-                btn.disabled = false;
-                btn.innerText = "Susun Laporan A3 & Unggah";
-                logStatus("Proses dibatalkan oleh pengguna.", false);
-                return; 
-            }
-
-            btn.innerText = "Memproses & Mengunggah...";
-            logStatus("Menyusun Laporan A3...", true);
-            
-            let reportBlob = await createReportImage(filesToRender, desc, targetDate, timeString);
-
-            logStatus("Mengatur Folder Google Drive...", true);
-            let idUtama = await getOrCreateFolder("laporan kerja pegawai");
-            let idTahun = await getOrCreateFolder(targetDate.year, idUtama);
-            let idBulan = await getOrCreateFolder(targetDate.month, idTahun);
-            let idHari = await getOrCreateFolder(targetDate.day, idBulan);
-
-            logStatus("Mengunggah File Laporan & Rekap Teks...", true);
-            
-            let imgFilename = `Laporan_${targetDate.year}${targetDate.month}${targetDate.day}_${new Date().getTime()}.jpg`;
-            await uploadToDrive(reportBlob, imgFilename, idHari);
-
-            await updateOrCreateTxt(idHari, idBulan, targetDate, timeString, desc);
-
-            logStatus("✅ Laporan Berhasil Diunggah!", false);
-            alert('Laporan A3 berhasil disortir & hybrid waktu sukses disimpan di Drive!');
-            
-            document.getElementById('photos').value = '';
-            document.getElementById('description').value = '';
-            document.getElementById('charCount').innerText = '0';
-            
-        } catch (err) {
-            console.error(err);
-            logStatus("❌ Error: " + err.message, false);
-            if (err.message.includes("Sesi login")) alert(err.message);
-        } finally {
-            btn.disabled = false;
-            btn.innerText = "Susun Laporan A3 & Unggah";
+                img.onload = () => {
+                    clearTimeout(timeout);
+                    URL.revokeObjectURL(url);
+                    resolve({
+                        source: img,
+                        width: img.naturalWidth || img.width,
+                        height: img.naturalHeight || img.height,
+                        cleanup: () => {}
+                    });
+                };
+                img.onerror = () => {
+                    clearTimeout(timeout);
+                    URL.revokeObjectURL(url);
+                    resolve(null);
+                };
+                img.src = url;
+            });
         }
-    };
+
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+            const radius = Math.min(r, w / 2, h / 2);
+            if (typeof ctx.roundRect === 'function') {
+                ctx.beginPath();
+                ctx.roundRect(x, y, w, h, radius);
+                return;
+            }
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + w, y, x + w, y + h, radius);
+            ctx.arcTo(x + w, y + h, x, y + h, radius);
+            ctx.arcTo(x, y + h, x, y, radius);
+            ctx.arcTo(x, y, x + w, y, radius);
+            ctx.closePath();
+        }
+
+        function wrapParagraphs(ctx, text, maxWidth) {
+            const paragraphs = (text || '').replace(/\r\n/g, '\n').split('\n');
+            const lines = [];
+
+            for (const para of paragraphs) {
+                const trimmed = para.trim();
+                if (!trimmed) {
+                    lines.push('');
+                    continue;
+                }
+                const words = trimmed.split(/\s+/);
+                let line = '';
+                for (let i = 0; i < words.length; i++) {
+                    const word = words[i];
+                    const testLine = line ? `${line} ${word}` : word;
+                    if (ctx.measureText(testLine).width <= maxWidth) {
+                        line = testLine;
+                    } else {
+                        if (line) lines.push(line);
+                        if (ctx.measureText(word).width > maxWidth) {
+                            let chunk = '';
+                            for (const ch of word) {
+                                if (ctx.measureText(chunk + ch).width > maxWidth) {
+                                    lines.push(chunk);
+                                    chunk = ch;
+                                } else {
+                                    chunk += ch;
+                                }
+                            }
+                            line = chunk;
+                        } else {
+                            line = word;
+                        }
+                    }
+                }
+                if (line) lines.push(line);
+            }
+            return lines;
+        }
+
+        const yieldFrame = () => new Promise((r) => setTimeout(r, 0));
+
+        // ====== A3 Report Composer (Preserves SKP KHUSUS NAWAN 90%/10% + Auto KOP + Bottom Watermark) ======
+        async function createReportImage(files, description, dateData, timeString) {
+            const canvas = dom.canvas;
+            const ctx = canvas.getContext('2d', { alpha: false });
+
+            const A3_WIDTH = 1754;
+            const A3_HEIGHT = 2480;
+            const MARGIN = 60;
+
+            canvas.width = A3_WIDTH;
+            canvas.height = A3_HEIGHT;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, A3_WIDTH, A3_HEIGHT);
+
+            // MEMUAT GAMBAR KOP MURNI SECARA OTOMATIS (Cached + Timeout)
+            const kopImg = await loadKopImage();
+            let kopHeight = 0;
+            if (kopImg && kopImg.width > 0) {
+                kopHeight = Math.floor(A3_WIDTH * (kopImg.height / kopImg.width));
+                ctx.drawImage(kopImg, 0, 0, A3_WIDTH, kopHeight);
+            } else {
+                showToast('KOP laporan tidak termuat; laporan tetap disusun tanpa KOP.', 'warning', 3500);
+            }
+
+            // WATERMARK (Di tengah bawah dokumen)
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'italic 24px "Poppins", "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Daily Activity Report Organizer, develop by : @anwawn | 2K26', A3_WIDTH / 2, A3_HEIGHT - 40);
+            ctx.textAlign = 'left';
+
+            // KALKULASI RUANG KANVAS DINAMIS: 90% FOTO, 10% TEKS DESKRIPSI
+            const startY = kopHeight > 0 ? kopHeight + (MARGIN / 2) : MARGIN;
+            const bottomSpace = 80;
+
+            const AVAILABLE_HEIGHT = A3_HEIGHT - startY - bottomSpace;
+            const CONTENT_WIDTH = A3_WIDTH - (MARGIN * 2);
+
+            const photoAreaHeight = Math.floor(AVAILABLE_HEIGHT * 0.90);
+            const textAreaHeight = AVAILABLE_HEIGHT - photoAreaHeight;
+
+            const loadedImages = [];
+            for (let i = 0; i < files.length; i++) {
+                logStatus(`Memuat foto ${i + 1}/${files.length}`, {
+                    loading: true,
+                    progress: Math.round(18 + ((i + 1) / files.length) * 20)
+                });
+                const loaded = await loadImageSafe(files[i]);
+                if (loaded && loaded.width > 0 && loaded.height > 0) {
+                    loadedImages.push(loaded);
+                }
+                await yieldFrame();
+            }
+
+            if (loadedImages.length === 0) {
+                throw new Error('Tidak ada foto yang dapat dibaca. Pastikan format foto berupa JPG, PNG, atau WebP.');
+            }
+
+            try {
+                const paddingGap = 16;
+                const borderRadius = 20;
+
+                let low = 50;
+                let high = 1500;
+                let finalRows = [];
+                let finalTotalHeight = 0;
+
+                for (let iter = 0; iter < 50; iter++) {
+                    const mid = (low + high) / 2;
+                    const tempRows = [];
+                    let currentRow = [];
+                    let currentRatio = 0;
+
+                    for (let i = 0; i < loadedImages.length; i++) {
+                        const img = loadedImages[i];
+                        const ratio = img.width / img.height;
+                        currentRow.push({ img, ratio });
+                        currentRatio += ratio;
+
+                        const hJustified = (CONTENT_WIDTH - paddingGap * (currentRow.length - 1)) / currentRatio;
+                        if (hJustified <= mid || i === loadedImages.length - 1) {
+                            tempRows.push({ items: currentRow, ratio: currentRatio, h: hJustified });
+                            currentRow = [];
+                            currentRatio = 0;
+                        }
+                    }
+
+                    if (tempRows.length > 1) {
+                        const prevH = tempRows[tempRows.length - 2].h;
+                        if (tempRows[tempRows.length - 1].h > prevH * 1.3) {
+                            tempRows[tempRows.length - 1].h = prevH;
+                            tempRows[tempRows.length - 1].isCentered = true;
+                        }
+                    } else if (tempRows.length === 1 && tempRows[0].h > photoAreaHeight * 0.7) {
+                        tempRows[0].h = photoAreaHeight * 0.7;
+                        tempRows[0].isCentered = true;
+                    }
+
+                    const totalH = tempRows.reduce((sum, r) => sum + r.h, 0) + paddingGap * (tempRows.length - 1);
+                    if (totalH <= photoAreaHeight) {
+                        finalRows = tempRows;
+                        finalTotalHeight = totalH;
+                        low = mid;
+                    } else {
+                        high = mid;
+                    }
+                }
+
+                if (finalRows.length === 0) {
+                    finalRows = [{
+                        items: loadedImages.map((img) => ({ img, ratio: img.width / img.height })),
+                        h: photoAreaHeight / 3,
+                        ratio: loadedImages.reduce((sum, img) => sum + img.width / img.height, 0),
+                        isCentered: true
+                    }];
+                    finalTotalHeight = photoAreaHeight / 3;
+                }
+
+                let currentY = startY;
+                if (finalTotalHeight < photoAreaHeight) {
+                    currentY = startY + (photoAreaHeight - finalTotalHeight) / 2;
+                }
+
+                for (let r = 0; r < finalRows.length; r++) {
+                    const row = finalRows[r];
+                    const h = row.h;
+                    let currentX = MARGIN;
+
+                    if (row.isCentered) {
+                        const rowW = row.items.reduce((sum, item) => sum + h * item.ratio, 0) + paddingGap * (row.items.length - 1);
+                        currentX = MARGIN + (CONTENT_WIDTH - rowW) / 2;
+                    }
+
+                    for (let i = 0; i < row.items.length; i++) {
+                        const item = row.items[i];
+                        const w = h * item.ratio;
+
+                        ctx.save();
+                        ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
+                        ctx.shadowBlur = 15;
+                        ctx.shadowOffsetX = 3;
+                        ctx.shadowOffsetY = 6;
+                        ctx.fillStyle = '#ffffff';
+                        drawRoundedRect(ctx, currentX, currentY, w, h, borderRadius);
+                        ctx.fill();
+                        ctx.restore();
+
+                        ctx.save();
+                        drawRoundedRect(ctx, currentX, currentY, w, h, borderRadius);
+                        ctx.clip();
+                        ctx.drawImage(item.img.source, currentX, currentY, w, h);
+                        ctx.restore();
+
+                        currentX += w + paddingGap;
+                    }
+                    currentY += h + paddingGap;
+                }
+            } finally {
+                loadedImages.forEach((img) => img.cleanup());
+            }
+
+            // MENGGAMBAR KOTAK TEKS (Ukuran 10%)
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(MARGIN, startY + photoAreaHeight, CONTENT_WIDTH, textAreaHeight);
+
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const d = new Date(parseInt(dateData.year, 10), parseInt(dateData.month, 10) - 1, parseInt(dateData.day, 10));
+            const dateString = `${days[d.getDay()]}, ${dateData.day} ${months[d.getMonth()]} ${dateData.year}`;
+
+            const paddingX = MARGIN + 40;
+            const maxWidth = CONTENT_WIDTH - 80;
+            let textY = startY + photoAreaHeight + 40;
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 32px "Poppins", "Segoe UI", sans-serif';
+            ctx.fillText(dateString, paddingX, textY);
+
+            textY += 40;
+            ctx.fillStyle = '#334155';
+            ctx.font = '600 28px "Poppins", "Segoe UI", sans-serif';
+            ctx.fillText(timeString, paddingX, textY);
+
+            textY += 42;
+            const remainingHeight = Math.max(24, (startY + AVAILABLE_HEIGHT) - 14 - textY);
+            let descFontSize = 28;
+            let lineHeight = 36;
+            let wrappedLines = [];
+
+            ctx.fillStyle = '#1e293b';
+            while (descFontSize >= 16) {
+                ctx.font = `${descFontSize}px "Poppins", "Segoe UI", sans-serif`;
+                lineHeight = Math.round(descFontSize * 1.28);
+                wrappedLines = wrapParagraphs(ctx, description, maxWidth);
+                if (wrappedLines.length * lineHeight <= remainingHeight) break;
+                descFontSize -= 2;
+            }
+
+            const maxLines = Math.max(1, Math.floor(remainingHeight / lineHeight));
+            const linesToDraw = wrappedLines.slice(0, maxLines);
+            if (wrappedLines.length > maxLines) {
+                linesToDraw[maxLines - 1] = `${linesToDraw[maxLines - 1].slice(0, -1)}…`;
+            }
+
+            for (const ln of linesToDraw) {
+                if (ln) ctx.fillText(ln, paddingX, textY);
+                textY += lineHeight;
+            }
+
+            // Adaptive JPEG quality for slow connections
+            const jpegQuality = isSlowConnection() ? 0.68 : 0.78;
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', jpegQuality));
+            if (!blob) {
+                throw new Error('Gagal mengompresi gambar laporan A3.');
+            }
+            return blob;
+        }
+
+        // ====== Resilient HTTP & Google Drive API ======
+        class AuthExpiredError extends Error {
+            constructor(msg = 'Sesi login Google Anda telah kedaluwarsa. Silakan login ulang.') {
+                super(msg);
+                this.name = 'AuthExpiredError';
+            }
+        }
+
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+        async function fetchWithRetry(url, options = {}, config = {}) {
+            const {
+                timeoutMs = REQUEST_TIMEOUT_MS,
+                retries = MAX_RETRIES,
+                authRequired = true,
+                stepLabel = 'Menghubungkan ke Drive'
+            } = config;
+
+            let lastErr = null;
+            for (let attempt = 1; attempt <= retries; attempt++) {
+                if (!navigator.onLine) {
+                    lastErr = new Error('Koneksi internet terputus (offline).');
+                    if (attempt < retries) {
+                        logStatus(`${stepLabel} — menunggu koneksi (${attempt}/${retries})`, { loading: true });
+                        await sleep(1600 * attempt);
+                        continue;
+                    }
+                    throw lastErr;
+                }
+
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+                try {
+                    const headers = new Headers(options.headers || {});
+                    if (authRequired) {
+                        headers.set('Authorization', `Bearer ${accessToken}`);
+                    }
+                    const res = await fetch(url, { ...options, headers, signal: controller.signal });
+                    clearTimeout(timer);
+
+                    if (res.status === 401) {
+                        clearAuthToken();
+                        showLoggedOutUI(true);
+                        throw new AuthExpiredError();
+                    }
+
+                    if ([429, 500, 502, 503, 504].includes(res.status) && attempt < retries) {
+                        const backoff = Math.min(8000, 900 * Math.pow(2, attempt - 1) + Math.random() * 400);
+                        logStatus(`Server sibuk/lambat (${res.status}), mencoba ulang (${attempt + 1}/${retries})`, { loading: true });
+                        await sleep(backoff);
+                        continue;
+                    }
+
+                    return res;
+                } catch (err) {
+                    clearTimeout(timer);
+                    if (err instanceof AuthExpiredError) throw err;
+                    lastErr = err.name === 'AbortError'
+                        ? new Error('Waktu tunggu habis karena koneksi lambat.')
+                        : err;
+
+                    if (attempt < retries) {
+                        const backoff = Math.min(8000, 1000 * Math.pow(2, attempt - 1) + Math.random() * 400);
+                        logStatus(`Koneksi lambat, mencoba ulang (${attempt + 1}/${retries})`, { loading: true });
+                        await sleep(backoff);
+                        continue;
+                    }
+                }
+            }
+            throw lastErr || new Error('Gagal terhubung ke Google Drive.');
+        }
+
+        async function fetchDriveJson(url, options = {}, stepLabel = 'Memproses Google Drive') {
+            const res = await fetchWithRetry(url, options, { stepLabel });
+            const text = await res.text();
+            let data = null;
+            try { data = text ? JSON.parse(text) : {}; } catch { data = null; }
+
+            if (!res.ok) {
+                const msg = data?.error?.message || `Google Drive HTTP ${res.status}`;
+                const err = new Error(msg);
+                err.status = res.status;
+                throw err;
+            }
+            return data;
+        }
+
+        function escapeDriveQuery(val) {
+            return String(val).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        async function verifyFolderExists(folderId) {
+            try {
+                const res = await fetchWithRetry(
+                    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?fields=id,trashed`,
+                    {},
+                    { retries: 2, stepLabel: 'Memeriksa folder' }
+                );
+                if (res.status === 404) return false;
+                if (!res.ok) return true;
+                const data = await res.json();
+                return Boolean(data && data.id && !data.trashed);
+            } catch (err) {
+                if (err instanceof AuthExpiredError) throw err;
+                return false;
+            }
+        }
+
+        async function getOrCreateFolder(folderName, parentId = 'root') {
+            const cacheKey = `${parentId}::${folderName}`;
+            const cachedId = folderCache[cacheKey];
+            if (cachedId) return cachedId;
+
+            const escaped = escapeDriveQuery(folderName);
+            const q = `name='${escaped}' and mimeType='application/vnd.google-apps.folder' and '${escapeDriveQuery(parentId)}' in parents and trashed=false`;
+            const res = await fetchDriveJson(
+                `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id)&pageSize=1`,
+                {},
+                `Mencari folder "${folderName}"`
+            );
+
+            if (res.files && res.files.length > 0) {
+                folderCache[cacheKey] = res.files[0].id;
+                saveFolderCache();
+                return res.files[0].id;
+            }
+
+            const createRes = await fetchDriveJson(
+                'https://www.googleapis.com/drive/v3/files?fields=id',
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: folderName,
+                        mimeType: 'application/vnd.google-apps.folder',
+                        parents: [parentId]
+                    })
+                },
+                `Membuat folder "${folderName}"`
+            );
+
+            if (!createRes || !createRes.id) {
+                throw new Error(`Gagal membuat folder "${folderName}".`);
+            }
+            folderCache[cacheKey] = createRes.id;
+            saveFolderCache();
+            return createRes.id;
+        }
+
+        async function resolveReportFolders(targetDate) {
+            try {
+                const idUtama = await getOrCreateFolder('laporan kerja pegawai');
+                const idTahun = await getOrCreateFolder(targetDate.year, idUtama);
+                const idBulan = await getOrCreateFolder(targetDate.month, idTahun);
+                const idHari = await getOrCreateFolder(targetDate.day, idBulan);
+
+                const ok = await verifyFolderExists(idHari);
+                if (!ok) throw Object.assign(new Error('Folder cache kedaluwarsa'), { status: 404 });
+
+                return { idUtama, idTahun, idBulan, idHari };
+            } catch (err) {
+                if (err instanceof AuthExpiredError) throw err;
+                if (err.status === 404) {
+                    folderCache = {};
+                    saveFolderCache();
+                    const idUtama = await getOrCreateFolder('laporan kerja pegawai');
+                    const idTahun = await getOrCreateFolder(targetDate.year, idUtama);
+                    const idBulan = await getOrCreateFolder(targetDate.month, idTahun);
+                    const idHari = await getOrCreateFolder(targetDate.day, idBulan);
+                    return { idUtama, idTahun, idBulan, idHari };
+                }
+                throw err;
+            }
+        }
+
+        function uploadBlobWithProgress(blob, filename, folderId, onProgress) {
+            const uploadOnce = () => new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', true);
+                xhr.setRequestHeader('Authorization', `Bearer ${accessToken}`);
+                xhr.timeout = UPLOAD_TIMEOUT_MS;
+
+                xhr.upload.onprogress = (e) => {
+                    if (e.lengthComputable && typeof onProgress === 'function') {
+                        onProgress(e.loaded / e.total);
+                    }
+                };
+
+                xhr.onload = () => {
+                    if (xhr.status === 401) {
+                        clearAuthToken();
+                        showLoggedOutUI(true);
+                        reject(new AuthExpiredError());
+                        return;
+                    }
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        try {
+                            resolve(JSON.parse(xhr.responseText || '{}'));
+                        } catch {
+                            resolve({});
+                        }
+                        return;
+                    }
+                    const err = new Error(`Upload gambar gagal (HTTP ${xhr.status}).`);
+                    err.status = xhr.status;
+                    reject(err);
+                };
+
+                xhr.onerror = () => reject(new Error('Koneksi terputus saat mengunggah gambar.'));
+                xhr.ontimeout = () => reject(new Error('Waktu unggah habis karena koneksi sangat lambat.'));
+
+                const metadata = { name: filename, parents: [folderId] };
+                const formData = new FormData();
+                formData.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+                formData.append('file', blob, filename);
+                xhr.send(formData);
+            });
+
+            return (async () => {
+                let lastErr = null;
+                for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+                    try {
+                        return await uploadOnce();
+                    } catch (err) {
+                        if (err instanceof AuthExpiredError) throw err;
+                        if (err.status === 404) throw err;
+                        lastErr = err;
+                        if (attempt < MAX_RETRIES) {
+                            const backoff = Math.min(9000, 1200 * Math.pow(2, attempt - 1));
+                            logStatus(`Unggahan lambat/terputus, mengulang (${attempt + 1}/${MAX_RETRIES})`, { loading: true, progress: 55 });
+                            await sleep(backoff);
+                        }
+                    }
+                }
+                throw lastErr;
+            })();
+        }
+
+        async function updateOrCreateTxt(folderIdHari, folderIdBulan, dateData, timeString, desc) {
+            const txtFilename = `Deskripsi_${dateData.year}${dateData.month}${dateData.day}.txt`;
+            const q = `name='${escapeDriveQuery(txtFilename)}' and mimeType='text/plain' and '${escapeDriveQuery(folderIdHari)}' in parents and trashed=false`;
+            const searchRes = await fetchDriveJson(
+                `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id)&pageSize=1`,
+                {},
+                'Memeriksa file rekap teks'
+            );
+
+            const linkBulan = `https://drive.google.com/drive/folders/${folderIdBulan}`;
+            const linkHari = `https://drive.google.com/drive/folders/${folderIdHari}`;
+
+            const newEntry = `=================================\nWaktu: ${timeString}\nDeskripsi:\n${desc}`;
+            const linkText = `\n\n---------------------------------\n[ TAUTAN FOLDER DRIVE ]\n📁 Folder Bulan:\n${linkBulan}\n\n📁 Folder Hari:\n${linkHari}`;
+
+            if (searchRes.files && searchRes.files.length > 0) {
+                const fileId = searchRes.files[0].id;
+                const contentRes = await fetchWithRetry(
+                    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`,
+                    {},
+                    { stepLabel: 'Membaca rekap sebelumnya' }
+                );
+                if (!contentRes.ok) {
+                    throw new Error(`Gagal membaca file rekap lama (HTTP ${contentRes.status}).`);
+                }
+                const oldContent = await contentRes.text();
+
+                const marker = '---------------------------------\n[ TAUTAN FOLDER DRIVE ]';
+                const fallbackMarker = '[ Tautan Akses Folder Drive ]';
+                let cleanContent = oldContent;
+
+                if (oldContent.includes(marker)) {
+                    cleanContent = oldContent.substring(0, oldContent.indexOf(marker)).trimEnd();
+                } else if (oldContent.includes(fallbackMarker)) {
+                    cleanContent = oldContent.substring(0, oldContent.indexOf(fallbackMarker)).trimEnd();
+                }
+
+                const finalContent = `${cleanContent}\n\n${newEntry}${linkText}`;
+
+                const patchRes = await fetchWithRetry(
+                    `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fileId)}?uploadType=media`,
+                    {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'text/plain; charset=UTF-8' },
+                        body: finalContent
+                    },
+                    { stepLabel: 'Memperbarui rekap teks' }
+                );
+                if (!patchRes.ok) {
+                    throw new Error(`Gagal memperbarui file rekap (HTTP ${patchRes.status}).`);
+                }
+            } else {
+                const initialContent = `REKAPITULASI DESKRIPSI KEGIATAN\nTanggal: ${dateData.day}-${dateData.month}-${dateData.year}\n\n${newEntry}${linkText}`;
+                const metadata = { name: txtFilename, parents: [folderIdHari], mimeType: 'text/plain' };
+                const formData = new FormData();
+                formData.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+                formData.append('file', new Blob([initialContent], { type: 'text/plain;charset=utf-8' }));
+
+                const createRes = await fetchWithRetry(
+                    'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
+                    { method: 'POST', body: formData },
+                    { stepLabel: 'Membuat file rekap teks' }
+                );
+                if (!createRes.ok) {
+                    throw new Error(`Gagal membuat file rekap teks (HTTP ${createRes.status}).`);
+                }
+            }
+        }
+
+        // ====== Core Upload Flow ======
+        async function executePreparedUpload(prepared) {
+            if (!isTokenValid()) {
+                clearAuthToken();
+                showLoggedOutUI(true);
+                throw new AuthExpiredError();
+            }
+
+            setUploadButtonState(true, 'Mengatur Folder Drive...');
+            logStatus('Mengatur Folder Google Drive...', { loading: true, progress: 42 });
+
+            const { idBulan, idHari } = await resolveReportFolders(prepared.targetDate);
+
+            setUploadButtonState(true, 'Mengunggah Laporan...');
+            logStatus(`Mengunggah laporan (${formatBytes(prepared.blob.size)})`, { loading: true, progress: 50 });
+
+            await uploadBlobWithProgress(prepared.blob, prepared.filename, idHari, (ratio) => {
+                const pct = Math.round(50 + ratio * 36);
+                dom.progressFill.style.width = `${pct}%`;
+                dom.status.textContent = `Mengunggah laporan A3 (${Math.round(ratio * 100)}%)`;
+            });
+
+            setUploadButtonState(true, 'Menyimpan Rekap Teks...');
+            logStatus('Menyimpan rekap teks harian...', { loading: true, progress: 90 });
+
+            await updateOrCreateTxt(idHari, idBulan, prepared.targetDate, prepared.timeString, prepared.desc);
+
+            lastPreparedReport = null;
+            logStatus('Laporan A3 & rekap teks berhasil diunggah ke Google Drive!', {
+                type: 'success',
+                progress: 100
+            });
+            showToast('Laporan berhasil disimpan ke Drive!', 'success', 4000);
+
+            dom.photos.value = '';
+            renderPhotoPreview();
+            dom.description.value = '';
+            updateCharCounter();
+            clearDescriptionDraft();
+        }
+
+        function handleUploadError(err) {
+            console.error(err);
+            if (err instanceof AuthExpiredError) {
+                logStatus('Sesi login Google berakhir. Data Anda aman — silakan klik Login Ulang lalu coba lagi.', {
+                    type: 'error',
+                    showRecovery: Boolean(lastPreparedReport)
+                });
+                showToast('Sesi login berakhir. Data tetap tersimpan.', 'warning', 4500);
+                return;
+            }
+            const msg = err && err.message ? err.message : 'Terjadi kesalahan tidak terduga.';
+            logStatus(`Gagal: ${msg}`, {
+                type: 'error',
+                showRecovery: Boolean(lastPreparedReport)
+            });
+            showToast(msg, 'error', 4200);
+        }
+
+        dom.btnRetryUpload.addEventListener('click', async () => {
+            if (!lastPreparedReport || isBusy) return;
+            try {
+                await executePreparedUpload(lastPreparedReport);
+            } catch (err) {
+                handleUploadError(err);
+            } finally {
+                setUploadButtonState(false);
+            }
+        });
+
+        dom.btnDownloadLocal.addEventListener('click', () => {
+            if (!lastPreparedReport || !lastPreparedReport.blob) return;
+            const url = URL.createObjectURL(lastPreparedReport.blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = lastPreparedReport.filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('Laporan JPG disimpan ke perangkat Anda.', 'success', 3000);
+        });
+
+        // ====== Main Submit Handler ======
+        dom.btnUpload.addEventListener('click', async () => {
+            if (isBusy) return;
+
+            if (!isTokenValid()) {
+                clearAuthToken();
+                showLoggedOutUI(true);
+                showToast('Sesi login kedaluwarsa. Klik Login Ulang tanpa kehilangan data.', 'warning', 4200);
+                return;
+            }
+
+            const files = dom.photos.files;
+            const desc = dom.description.value.trim();
+            const fallbackDate = dom.fallbackDate.value;
+            const fallbackTimeStart = dom.fallbackTimeStart.value;
+            const fallbackTimeEnd = dom.fallbackTimeEnd.value;
+
+            if (!files || files.length === 0) {
+                showToast('Pilih minimal 1 foto kegiatan terlebih dahulu.', 'warning', 3000);
+                dom.photos.focus();
+                return;
+            }
+
+            setUploadButtonState(true, 'Memindai Data...');
+
+            try {
+                logStatus(`Memindai waktu pada ${files.length} foto...`, { loading: true, progress: 10 });
+
+                const allExifs = [];
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const e = await getPhotoExifData(file);
+                    allExifs.push({ file, exif: e, originalIndex: i });
+                }
+
+                let exifMajorityDate = null;
+                const hasAnyExif = allExifs.some((item) => item.exif !== null);
+
+                if (hasAnyExif) {
+                    const dateCounts = {};
+                    for (const item of allExifs) {
+                        if (item.exif) {
+                            const dStr = `${item.exif.year}-${item.exif.month}-${item.exif.day}`;
+                            dateCounts[dStr] = (dateCounts[dStr] || 0) + 1;
+                        }
+                    }
+
+                    let maxCount = 0;
+                    let majorityDateStr = '';
+                    for (const dStr in dateCounts) {
+                        if (dateCounts[dStr] > maxCount) {
+                            maxCount = dateCounts[dStr];
+                            majorityDateStr = dStr;
+                        }
+                    }
+
+                    const parts = majorityDateStr.split('-');
+                    exifMajorityDate = { year: parts[0], month: parts[1], day: parts[2] };
+                }
+
+                let targetDate = null;
+                if (fallbackDate) {
+                    const parts = fallbackDate.split('-');
+                    targetDate = { year: parts[0], month: parts[1], day: parts[2] };
+                } else if (exifMajorityDate) {
+                    targetDate = exifMajorityDate;
+                } else {
+                    throw new Error('Tidak ada data waktu di foto. Mohon isi kolom Tanggal Laporan manual.');
+                }
+
+                let validTimes = [];
+                let filesToRender = [];
+
+                if (hasAnyExif && exifMajorityDate) {
+                    const validItems = allExifs.filter(
+                        (item) =>
+                            item.exif &&
+                            item.exif.year === exifMajorityDate.year &&
+                            item.exif.month === exifMajorityDate.month &&
+                            item.exif.day === exifMajorityDate.day
+                    );
+                    validItems.sort((a, b) => a.exif.totalMins - b.exif.totalMins);
+                    validTimes = validItems.map((item) => item.exif);
+
+                    const nonMajorityOrNoExif = allExifs.filter(
+                        (item) =>
+                            !item.exif ||
+                            item.exif.year !== exifMajorityDate.year ||
+                            item.exif.month !== exifMajorityDate.month ||
+                            item.exif.day !== exifMajorityDate.day
+                    );
+                    filesToRender = validItems.map((i) => i.file).concat(nonMajorityOrNoExif.map((i) => i.file));
+                } else {
+                    filesToRender = Array.from(files);
+                }
+
+                const toMins = (hhmm) => {
+                    const [h, m] = hhmm.split(':').map((n) => parseInt(n, 10));
+                    return h * 60 + m;
+                };
+
+                let startTimeStr = '';
+                let endTimeStr = '';
+                let startMins = null;
+                let endMins = null;
+
+                if (fallbackTimeStart) {
+                    const sParts = fallbackTimeStart.split(':');
+                    startTimeStr = `${sParts[0]}.${sParts[1]}`;
+                    startMins = toMins(fallbackTimeStart);
+                } else if (validTimes.length > 0) {
+                    const first = validTimes[0];
+                    startTimeStr = `${first.hour}.${first.minute}`;
+                    startMins = first.totalMins;
+                }
+
+                if (fallbackTimeEnd) {
+                    const eParts = fallbackTimeEnd.split(':');
+                    endTimeStr = `${eParts[0]}.${eParts[1]}`;
+                    endMins = toMins(fallbackTimeEnd);
+                } else if (validTimes.length > 0) {
+                    const last = validTimes[validTimes.length - 1];
+                    if (!fallbackTimeStart && !fallbackTimeEnd) {
+                        const first = validTimes[0];
+                        if (last.totalMins - first.totalMins >= 60) {
+                            endTimeStr = `${last.hour}.${last.minute}`;
+                            endMins = last.totalMins;
+                        }
+                    } else if (startMins === null || last.totalMins > startMins) {
+                        endTimeStr = `${last.hour}.${last.minute}`;
+                        endMins = last.totalMins;
+                    }
+                }
+
+                if (!fallbackTimeStart && fallbackTimeEnd && startMins !== null && endMins !== null && startMins > endMins) {
+                    startTimeStr = '';
+                }
+
+                let timeString = '';
+                if (startTimeStr && endTimeStr) {
+                    timeString = `${startTimeStr} - ${endTimeStr} WITA`;
+                } else if (startTimeStr) {
+                    timeString = `${startTimeStr} WITA - selesai`;
+                } else if (endTimeStr) {
+                    timeString = `Selesai ${endTimeStr} WITA`;
+                } else {
+                    timeString = '(Waktu manual / tidak tercatat)';
+                }
+
+                const daysArr = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                const monthsArr = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                const parsedDate = new Date(parseInt(targetDate.year, 10), parseInt(targetDate.month, 10) - 1, parseInt(targetDate.day, 10));
+                const displayDate = `${daysArr[parsedDate.getDay()]}, ${targetDate.day} ${monthsArr[parsedDate.getMonth()]} ${targetDate.year}`;
+
+                logStatus('Menunggu konfirmasi Anda...');
+                const userConfirmed = await askUserConfirmation(displayDate, timeString, filesToRender.length, desc);
+                if (!userConfirmed) {
+                    logStatus('Proses dibatalkan oleh pengguna.');
+                    return;
+                }
+
+                setUploadButtonState(true, 'Menyusun Laporan A3...');
+                logStatus('Menyusun kolase laporan A3...', { loading: true, progress: 18 });
+                await yieldFrame();
+
+                const reportBlob = await createReportImage(filesToRender, desc, targetDate, timeString);
+                const imgFilename = `Laporan_${targetDate.year}${targetDate.month}${targetDate.day}_${Date.now()}.jpg`;
+
+                lastPreparedReport = {
+                    blob: reportBlob,
+                    filename: imgFilename,
+                    targetDate,
+                    timeString,
+                    desc
+                };
+
+                await executePreparedUpload(lastPreparedReport);
+            } catch (err) {
+                handleUploadError(err);
+            } finally {
+                setUploadButtonState(false);
+            }
+        });
+    })();
 </script>
 </body>
 </html>
