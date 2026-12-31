@@ -1393,7 +1393,6 @@
             confDate: document.getElementById('confDate'),
             confTime: document.getElementById('confTime'),
             confCount: document.getElementById('confCount'),
-            confDescRow: document.getElementById('confDescRow'),
             confRundown: document.getElementById('confRundown'),
             optAutoPolish: document.getElementById('optAutoPolish'),
             optAutoIshoma: document.getElementById('optAutoIshoma'),
@@ -2376,7 +2375,15 @@
             if (count === 0) return [];
             if (count === 1) return [{ start: segStart, end: segEnd, text: items[0].text }];
 
-            const total = Math.max(count, segEnd - segStart);
+            const rawSpan = Math.max(0, segEnd - segStart);
+            if (rawSpan < count) {
+                return items.map((it, idx) => ({
+                    start: segStart + Math.floor((rawSpan * idx) / count),
+                    end: segStart + Math.floor((rawSpan * (idx + 1)) / count),
+                    text: it.text
+                }));
+            }
+            const total = rawSpan;
             const avg = total / count;
             let step = 1;
             if (total >= 150 && avg >= 45) step = 30;
@@ -2505,7 +2512,7 @@
                     }
                     const dur = estimateMinutesForItem(it.text);
                     const next = Math.min(23 * 60 + 59, cursor + dur);
-                    if (i === items.length - 1 && next <= cursor) {
+                    if (next <= cursor) {
                         lines.push(`- ${formatMinsHHMM(cursor)} - selesai : ${it.text}`);
                     } else {
                         lines.push(`- ${formatMinsHHMM(cursor)} - ${formatMinsHHMM(next)} : ${it.text}`);
@@ -2522,7 +2529,11 @@
                     const it = items[i];
                     const dur = estimateMinutesForItem(it.text);
                     const prev = Math.max(0, cursor - dur);
-                    rev.unshift(`- ${formatMinsHHMM(prev)} - ${formatMinsHHMM(cursor)} : ${it.text}`);
+                    if (prev >= cursor) {
+                        rev.unshift(`- s.d. ${formatMinsHHMM(cursor)} : ${it.text}`);
+                    } else {
+                        rev.unshift(`- ${formatMinsHHMM(prev)} - ${formatMinsHHMM(cursor)} : ${it.text}`);
+                    }
                     cursor = prev;
                 }
                 return rev.join('\n');
@@ -2549,7 +2560,7 @@
             const sentences = [];
             for (const line of source) {
                 let cleaned = line
-                    .replace(/^[-•*]\s*/, '')
+                    .replace(/^(?:[-•*]|\d+[.)])\s*/, '')
                     .replace(/^\d{1,2}[.:]\d{2}\s*[-–]\s*(?:\d{1,2}[.:]\d{2}|selesai)\s*:\s*/i, '')
                     .replace(/^s\.d\.\s*\d{1,2}[.:]\d{2}\s*:\s*/i, '')
                     .trim();
@@ -2654,7 +2665,7 @@
 
                 regenerate();
                 dom.modalOverlay.classList.add('show');
-                dom.btnConfProceed.focus();
+                try { dom.btnConfProceed.focus({ preventScroll: true }); } catch { /* ignore */ }
 
                 let settled = false;
                 const finish = (confirmed) => {
@@ -3827,6 +3838,10 @@
                         endTimeStr = `${last.hour}.${last.minute}`;
                         endMins = last.totalMins;
                     }
+                }
+
+                if (fallbackTimeStart && fallbackTimeEnd && startMins !== null && endMins !== null && endMins <= startMins) {
+                    throw new Error('Waktu Akhir harus lebih besar dari Waktu Mulai.');
                 }
 
                 if (!fallbackTimeStart && fallbackTimeEnd && startMins !== null && endMins !== null && startMins > endMins) {
