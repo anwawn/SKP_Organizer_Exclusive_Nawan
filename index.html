@@ -1043,6 +1043,84 @@
             to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
         }
 
+
+        /* ====== Modal Rundown Editor ====== */
+        .modal-box {
+            max-width: 520px;
+        }
+        .modal-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .modal-meta-grid .modal-data-row {
+            margin-bottom: 0;
+        }
+        .modal-meta-grid .modal-data-row.span-2 {
+            grid-column: 1 / -1;
+        }
+        .rundown-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .rundown-checks {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .mini-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0;
+            cursor: pointer;
+            user-select: none;
+        }
+        .mini-check input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .btn-regen {
+            width: auto;
+            min-height: 30px;
+            margin-top: 0;
+            padding: 4px 10px;
+            font-size: 0.73rem;
+            border-radius: 10px;
+        }
+        #confRundown {
+            min-height: 155px;
+            max-height: 290px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            padding: 10px 12px;
+            white-space: pre-wrap;
+        }
+        .rundown-tip {
+            display: block;
+            margin-top: 5px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+        @media (max-width: 420px) {
+            .modal-meta-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
         /* ====== Responsive Tweaks ====== */
         @media (max-width: 640px) {
             .container {
@@ -1176,13 +1254,13 @@
 
         <div class="form-group">
             <label for="description">
-                <span>Deskripsi Kegiatan</span>
-                <span class="label-hint">Auto-draft tersimpan</span>
+                <span>Deskripsi / Daftar Kegiatan</span>
+                <span class="label-hint">Pisahkan koma → rundown otomatis</span>
             </label>
-            <textarea id="description" maxlength="500" placeholder="Tuliskan detail deskripsi kegiatan di sini (Maks. 500 karakter)..."></textarea>
+            <textarea id="description" maxlength="1000" placeholder="Contoh: apel pagi rutin murid, siapkan smartboard aula, tindak lanjut remedial murid, rekap leger nilai, pembinaan murid berprestasi, amankan kabel smartboard..."></textarea>
             <div class="meta-row">
                 <span id="draftHint"></span>
-                <span class="char-counter" id="charCounterWrap"><span id="charCount">0</span>/500 karakter</span>
+                <span class="char-counter" id="charCounterWrap"><span id="charCount">0</span>/1000 karakter</span>
             </div>
         </div>
 
@@ -1214,24 +1292,34 @@
 <div id="modalOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-box">
         <div id="modalTitle" class="modal-title">Konfirmasi Data Laporan</div>
-        <div class="modal-data-row">
-            <span class="modal-label">Hari &amp; Tanggal</span>
-            <div class="modal-value" id="confDate">-</div>
-        </div>
-        <div class="modal-data-row">
-            <span class="modal-label">Rentang Waktu</span>
-            <div class="modal-value" id="confTime">-</div>
-        </div>
-        <div class="modal-data-row">
-            <span class="modal-label">Jumlah Foto</span>
-            <div class="modal-value" id="confCount">-</div>
+        <div class="modal-meta-grid">
+            <div class="modal-data-row span-2">
+                <span class="modal-label">Hari &amp; Tanggal</span>
+                <div class="modal-value" id="confDate">-</div>
+            </div>
+            <div class="modal-data-row">
+                <span class="modal-label">Rentang Waktu</span>
+                <div class="modal-value" id="confTime">-</div>
+            </div>
+            <div class="modal-data-row">
+                <span class="modal-label">Jumlah Foto</span>
+                <div class="modal-value" id="confCount">-</div>
+            </div>
         </div>
         <div class="modal-data-row" id="confDescRow">
-            <span class="modal-label">Ringkasan Deskripsi</span>
-            <div class="modal-value" id="confDesc" style="font-weight: 500; font-size: 0.88rem;">-</div>
+            <div class="rundown-controls">
+                <span class="modal-label" style="margin-bottom:0;">Rundown Kegiatan (Bisa Diedit)</span>
+                <button type="button" id="btnRegenRundown" class="glass-btn btn-ghost btn-regen">Buat Ulang</button>
+            </div>
+            <div class="rundown-checks">
+                <label class="mini-check"><input type="checkbox" id="optAutoPolish" checked> Auto-koreksi kalimat</label>
+                <label class="mini-check"><input type="checkbox" id="optAutoIshoma" checked> Sisip ISHOMA (12.00–13.00)</label>
+            </div>
+            <textarea id="confRundown" style="margin-top:8px;" spellcheck="false" placeholder="Rundown kegiatan akan muncul di sini..."></textarea>
+            <span class="rundown-tip">Format rundown disimpan di file .txt; pada gambar A3 otomatis dirangkai menjadi 1 paragraf (1 file A3 per kirim).</span>
         </div>
         <p class="modal-note">
-            Pastikan data ini sudah benar sebelum menyusun laporan A3 dan mengunggahnya ke Google Drive.
+            Pastikan tanggal, waktu, dan rundown sudah sesuai sebelum mengunggah ke Google Drive.
         </p>
         <div class="modal-buttons">
             <button type="button" id="btnConfCancel" class="glass-btn btn-cancel">Kembali</button>
@@ -1252,7 +1340,7 @@
         const STORAGE_DRAFT = 'skp_khusus_nawan_draft_v1';
         const STORAGE_FOLDERS = 'skp_khusus_nawan_folder_cache_v1';
 
-        const MAX_DESC_LENGTH = 500;
+        const MAX_DESC_LENGTH = 1000;
         const REQUEST_TIMEOUT_MS = 25000;
         const UPLOAD_TIMEOUT_MS = 90000;
         const KOP_TIMEOUT_MS = 8000;
@@ -1305,8 +1393,11 @@
             confDate: document.getElementById('confDate'),
             confTime: document.getElementById('confTime'),
             confCount: document.getElementById('confCount'),
-            confDesc: document.getElementById('confDesc'),
             confDescRow: document.getElementById('confDescRow'),
+            confRundown: document.getElementById('confRundown'),
+            optAutoPolish: document.getElementById('optAutoPolish'),
+            optAutoIshoma: document.getElementById('optAutoIshoma'),
+            btnRegenRundown: document.getElementById('btnRegenRundown'),
             btnConfCancel: document.getElementById('btnConfCancel'),
             btnConfProceed: document.getElementById('btnConfProceed'),
             toastContainer: document.getElementById('toastContainer')
@@ -1375,6 +1466,7 @@
             dom.btnUpload.disabled = busy;
             dom.photos.disabled = busy;
             dom.btnClearFiles.disabled = busy;
+            dom.btnRetryUpload.disabled = busy;
             dom.btnUploadText.textContent = label;
             const existingSpinner = dom.btnUpload.querySelector('.spinner');
             const iconSvg = dom.btnUpload.querySelector('svg');
@@ -1461,7 +1553,7 @@
         function updateCharCounter() {
             const len = dom.description.value.length;
             dom.charCount.textContent = len;
-            dom.charCounterWrap.classList.toggle('near-limit', len >= 420 && len < MAX_DESC_LENGTH);
+            dom.charCounterWrap.classList.toggle('near-limit', len >= 850 && len < MAX_DESC_LENGTH);
             dom.charCounterWrap.classList.toggle('at-limit', len >= MAX_DESC_LENGTH);
         }
 
@@ -1995,30 +2087,586 @@
             setTimeout(() => { loadKopImage(); }, 1200);
         }
 
+
+        // ====== Embedded Indonesian Rundown Formatter & Auto-Corrector (100% Offline) ======
+        const DAY_NAMES_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const MONTH_NAMES_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+        const TYPO_MAP = new Map([
+            ['yg', 'yang'], ['dgn', 'dengan'], ['utk', 'untuk'], ['dlm', 'dalam'],
+            ['tsb', 'tersebut'], ['sdh', 'sudah'], ['blm', 'belum'], ['pd', 'pada'],
+            ['dr', 'dari'], ['kpd', 'kepada'], ['dpt', 'dapat'], ['tdk', 'tidak'],
+            ['krn', 'karena'], ['sbg', 'sebagai'], ['slm', 'selama'], ['pkl', 'pukul'],
+            ['bpk', 'Bapak'], ['hrs', 'harus'], ['sm', 'sama'], ['jd', 'jadi'],
+            ['tp', 'tetapi'], ['dg', 'dengan'], ['ktk', 'ketika'], ['untk', 'untuk'],
+            ['utuk', 'untuk'], ['dengn', 'dengan'], ['yng', 'yang'], ['dlam', 'dalam'],
+            ['kegiatn', 'kegiatan'], ['kegitan', 'kegiatan'], ['perangakt', 'perangkat'],
+            ['prangkat', 'perangkat'], ['perngkat', 'perangkat'], ['smartbord', 'smartboard'],
+            ['smarboard', 'smartboard'], ['smartboad', 'smartboard'], ['smrtboard', 'smartboard'],
+            ['rekapitulsi', 'rekapitulasi'], ['rekapitulas', 'rekapitulasi'],
+            ['finlisasi', 'finalisasi'], ['finalisai', 'finalisasi'],
+            ['pemberin', 'pemberian'], ['pmberian', 'pemberian'], ['apresisi', 'apresiasi'],
+            ['apresasi', 'apresiasi'], ['penyiapn', 'penyiapan'], ['pnyiapan', 'penyiapan'],
+            ['pendampingn', 'pendampingan'], ['pndampingan', 'pendampingan'],
+            ['pengamann', 'pengamanan'], ['pngamanan', 'pengamanan'],
+            ['koordinas', 'koordinasi'], ['kordinasi', 'koordinasi'], ['koordiansi', 'koordinasi'],
+            ['evaluas', 'evaluasi'], ['evluasi', 'evaluasi'], ['sosialisai', 'sosialisasi'],
+            ['sosialisas', 'sosialisasi'], ['dokumentas', 'dokumentasi'], ['dkumentasi', 'dokumentasi'],
+            ['administras', 'administrasi'], ['admnistrasi', 'administrasi'],
+            ['persiapn', 'persiapan'], ['prsiapan', 'persiapan'], ['konfiguras', 'konfigurasi'],
+            ['konfigursi', 'konfigurasi'], ['penuntasn', 'penuntasan'], ['remedil', 'remedial'],
+            ['kewalin', 'kewalian'], ['berprestas', 'berprestasi'], ['pembinaaan', 'pembinaan'],
+            ['pmebinaan', 'pembinaan'], ['pelaksanan', 'pelaksanaan'], ['plaksanaan', 'pelaksanaan'],
+            ['penyusunn', 'penyusunan'], ['pnyusunan', 'penyusunan'], ['pembuatn', 'pembuatan'],
+            ['perapin', 'perapian'], ['pembersihn', 'pembersihan'], ['pengecekn', 'pengecekan'],
+            ['pemasngan', 'pemasangan'], ['pengirimn', 'pengiriman'], ['pencetakn', 'pencetakan'],
+            ['penginputn', 'penginputan'], ['pembelajarn', 'pembelajaran'], ['pmbajaran', 'pembelajaran'],
+            ['brifing', 'briefing'], ['brefing', 'briefing'], ['folow', 'follow'],
+            ['sholat', 'salat'], ['mengerjakn', 'mengerjakan'], ['mendukungg', 'mendukung'],
+            ['pascakegiatn', 'pascakegiatan'], ['prakegiatn', 'prakegiatan'],
+            ['matematka', 'Matematika'], ['ingris', 'Inggris'],
+            ['sekola', 'sekolah'], ['klss', 'kelas'], ['murd', 'murid'], ['sisw', 'siswa'],
+            ['rapih', 'rapi'], ['merapihkan', 'merapikan'], ['ngajar', 'mengajar'],
+            ['ngecek', 'mengecek'], ['nyiapin', 'menyiapkan'], ['siapin', 'menyiapkan'],
+            ['rapihin', 'merapikan'], ['beresin', 'membereskan'], ['benerin', 'memperbaiki'],
+            ['masang', 'memasang'], ['bikin', 'membuat'], ['ngirim', 'mengirim'],
+            ['merekap', 'rekapitulasi'], ['ngawasi', 'mengawasi'], ['pantau', 'memantau'],
+            ['nyusun', 'menyusun'], ['nyetak', 'mencetak'], ['nginput', 'menginput'],
+            ['ngurus', 'mengurus'], ['ngasih', 'memberikan'], ['bantuin', 'membantu'],
+            ['dampingin', 'mendampingi'], ['amankan', 'pengamanan']
+        ]);
+
+        const PHRASE_FIXES = [
+            [/\bfollow[\s-]?up\b/gi, 'follow up'],
+            [/\bset[\s-]?up\b/gi, 'penyiapan dan konfigurasi'],
+            [/\bclean[\s-]?up\b/gi, 'pembersihan dan perapian'],
+            [/\bbersih[\s-]+bersih\b/gi, 'pembersihan dan perapian'],
+            [/\bwi[\s-]?fi\b/gi, 'Wi-Fi'],
+            [/\bpasca\s+kegiatan\b/gi, 'pascakegiatan'],
+            [/\bpra\s+kegiatan\b/gi, 'prakegiatan'],
+            [/\btindak\s+lanjut\s+penuntasan\b/gi, 'Tindak lanjut (follow up) penuntasan'],
+            [/\bcheck[\s-]?in\b/gi, 'registrasi/check-in'],
+            [/\bcheck[\s-]?out\b/gi, 'penyelesaian/check-out'],
+            [/\bis[\s-]?homa\b/gi, 'ISHOMA'],
+            [/\bistirahat[\s,\/]+(?:sholat|salat)[\s,\/]+makan\b/gi, 'ISHOMA'],
+            [/\bistirahat[\s,\/]+makan\s+siang\b/gi, 'ISHOMA'],
+            [/\bmakan\s+siang\s+(?:dan\s+)?(?:sholat|salat)\b/gi, 'ISHOMA'],
+            [/\b(?:sholat|salat)\s+(?:dan\s+)?makan\s+siang\b/gi, 'ISHOMA']
+        ];
+
+        const ACRONYM_MAP = new Map([
+            ['ishoma', 'ISHOMA'], ['skp', 'SKP'], ['wita', 'WITA'], ['wib', 'WIB'], ['wit', 'WIT'],
+            ['sop', 'SOP'], ['ppdb', 'PPDB'], ['p5', 'P5'], ['gtk', 'GTK'], ['kbm', 'KBM'],
+            ['rpp', 'RPP'], ['atp', 'ATP'], ['pjok', 'PJOK'], ['tik', 'TIK'], ['ipa', 'IPA'],
+            ['ips', 'IPS'], ['pdf', 'PDF'], ['jpg', 'JPG'], ['jpeg', 'JPEG'], ['png', 'PNG'],
+            ['qr', 'QR'], ['lcd', 'LCD'], ['tv', 'TV'], ['pc', 'PC'], ['usb', 'USB'],
+            ['hdmi', 'HDMI'], ['ok', 'OK'], ['sd', 'SD'], ['smp', 'SMP'], ['sma', 'SMA'],
+            ['smk', 'SMK'], ['osis', 'OSIS'], ['uks', 'UKS'], ['bk', 'BK'], ['tu', 'TU'],
+            ['ptk', 'PTK'], ['dapodik', 'Dapodik'], ['asn', 'ASN'], ['pppk', 'PPPK'], ['pns', 'PNS'],
+            ['aula', 'Aula']
+        ]);
+
+        const CLAUSE_PREFIX_RULES = [
+            [/^(?:tindak\s+lanjut|follow\s+up)\s+(?!\(follow\s+up\))(.+)$/i, 'Tindak lanjut (follow up) $1'],
+            [/^apel\s+pagi(?:\s+rutin)?$/i, 'Pendampingan apel pagi rutin murid'],
+            [/^apel\s+pagi\s+(.+)$/i, 'Pendampingan apel pagi $1'],
+            [/^menyiapkan\s+(?:dan\s+mengonfigurasi|&\s*konfigurasi|konfigurasi)\s+(.+)$/i, 'Penyiapan dan konfigurasi $1'],
+            [/^menyiapkan\s+(.+)$/i, 'Penyiapan $1'],
+            [/^siapkan\s+(.+)$/i, 'Penyiapan $1'],
+            [/^persiapan\s+(.+)$/i, 'Penyiapan $1'],
+            [/^setting\s+(.+)$/i, 'Penyiapan dan konfigurasi $1'],
+            [/^mengonfigurasi\s+(.+)$/i, 'Konfigurasi $1'],
+            [/^memasang\s+(.+)$/i, 'Pemasangan $1'],
+            [/^pasang\s+(.+)$/i, 'Pemasangan $1'],
+            [/^mengecek\s+(.+)$/i, 'Pengecekan $1'],
+            [/^cek\s+(.+)$/i, 'Pengecekan $1'],
+            [/^memeriksa\s+(.+)$/i, 'Pemeriksaan $1'],
+            [/^periksa\s+(.+)$/i, 'Pemeriksaan $1'],
+            [/^mendampingi\s+(.+)$/i, 'Pendampingan $1'],
+            [/^dampingi\s+(.+)$/i, 'Pendampingan $1'],
+            [/^mengamankan\s+(.+)$/i, 'Pengamanan $1'],
+            [/^merapikan\s+(.+)$/i, 'Perapian $1'],
+            [/^rapikan\s+(.+)$/i, 'Perapian $1'],
+            [/^membereskan\s+(.+)$/i, 'Perapian dan pengamanan $1'],
+            [/^membersihkan\s+(.+)$/i, 'Pembersihan $1'],
+            [/^bersihkan\s+(.+)$/i, 'Pembersihan $1'],
+            [/^menyusun\s+(.+)$/i, 'Penyusunan $1'],
+            [/^susun\s+(.+)$/i, 'Penyusunan $1'],
+            [/^membuat\s+(.+)$/i, 'Pembuatan $1'],
+            [/^buat\s+(.+)$/i, 'Pembuatan $1'],
+            [/^rekap\s+(?!itulasi\b)(.+)$/i, 'Rekapitulasi $1'],
+            [/^menginput\s+(.+)$/i, 'Penginputan $1'],
+            [/^input\s+(.+)$/i, 'Penginputan $1'],
+            [/^mengelola\s+(.+)$/i, 'Pengelolaan $1'],
+            [/^kelola\s+(.+)$/i, 'Pengelolaan $1'],
+            [/^melaksanakan\s+(.+)$/i, 'Pelaksanaan $1'],
+            [/^laksanakan\s+(.+)$/i, 'Pelaksanaan $1'],
+            [/^berkoordinasi\s+(.+)$/i, 'Koordinasi $1'],
+            [/^memberikan\s+(.+)$/i, 'Pemberian $1'],
+            [/^memberi\s+(.+)$/i, 'Pemberian $1'],
+            [/^beri\s+(.+)$/i, 'Pemberian $1'],
+            [/^membina\s+(.+)$/i, 'Pembinaan $1'],
+            [/^bina\s+(.+)$/i, 'Pembinaan $1'],
+            [/^mengajar\s+(.+)$/i, 'Pelaksanaan kegiatan belajar mengajar $1'],
+            [/^mengevaluasi\s+(.+)$/i, 'Evaluasi $1'],
+            [/^mendokumentasikan\s+(.+)$/i, 'Dokumentasi $1'],
+            [/^berdiskusi\s+(.+)$/i, 'Diskusi $1'],
+            [/^mengirim(?:kan)?\s+(.+)$/i, 'Pengiriman $1'],
+            [/^kirim\s+(.+)$/i, 'Pengiriman $1'],
+            [/^mencetak\s+(.+)$/i, 'Pencetakan $1'],
+            [/^cetak\s+(.+)$/i, 'Pencetakan $1'],
+            [/^print\s+(.+)$/i, 'Pencetakan $1'],
+            [/^memperbaiki\s+(.+)$/i, 'Perbaikan $1'],
+            [/^perbaiki\s+(.+)$/i, 'Perbaikan $1'],
+            [/^melaporkan\s+(.+)$/i, 'Pelaporan $1'],
+            [/^lapor\s+(.+)$/i, 'Pelaporan $1'],
+            [/^memperbarui\s+(.+)$/i, 'Pembaruan $1'],
+            [/^update\s+(.+)$/i, 'Pembaruan $1'],
+            [/^mengunggah\s+(.+)$/i, 'Pengunggahan $1'],
+            [/^upload\s+(.+)$/i, 'Pengunggahan $1'],
+            [/^mengunduh\s+(.+)$/i, 'Pengunduhan $1'],
+            [/^download\s+(.+)$/i, 'Pengunduhan $1'],
+            [/^mengantar(?:kan)?\s+(.+)$/i, 'Pengantaran $1'],
+            [/^menjemput\s+(.+)$/i, 'Penjemputan $1'],
+            [/^menghadiri\s+(.+)$/i, 'Kehadiran dalam $1'],
+            [/^hadiri\s+(.+)$/i, 'Kehadiran dalam $1'],
+            [/^memantau\s+(.+)$/i, 'Pemantauan $1'],
+            [/^mengawasi\s+(.+)$/i, 'Pemantauan dan pengawasan $1'],
+            [/^menutup\s+(.+)$/i, 'Penutupan $1'],
+            [/^membuka\s+(.+)$/i, 'Pembukaan $1'],
+            [/^merapihkan\s+(.+)$/i, 'Perapian $1'],
+            [/^membantu\s+(.+)$/i, 'Pendampingan dalam membantu $1'],
+            [/^bantu\s+(.+)$/i, 'Pendampingan dalam membantu $1'],
+            [/^rapat\s+(?!koordinasi\b)(.+)$/i, 'Pelaksanaan rapat $1'],
+            [/^briefing\s+(.+)$/i, 'Pelaksanaan briefing $1'],
+            [/^remedial\s+(.+)$/i, 'Tindak lanjut (follow up) penuntasan remedial $1'],
+            [/^mengurus\s+(.+)$/i, 'Pengurusan $1']
+        ];
+
+        function stripActivityTags(text) {
+            return String(text || '')
+                .replace(/\s*\[RA\s*\d+[A-Z]?\]\s*/gi, ' ')
+                .replace(/\s*\[(?:SKP|IKU|RHK)\s*[\d.]*\]\s*/gi, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function splitActivities(rawText) {
+            const cleaned = String(rawText || '').replace(/\r\n/g, '\n').trim();
+            if (!cleaned) return [];
+
+            const parts = [];
+            let buf = '';
+            let parenDepth = 0;
+
+            for (let i = 0; i < cleaned.length; i++) {
+                const ch = cleaned[i];
+                if (ch === '(') parenDepth++;
+                else if (ch === ')' && parenDepth > 0) parenDepth--;
+
+                const prev = i > 0 ? cleaned[i - 1] : '';
+                const next = i + 1 < cleaned.length ? cleaned[i + 1] : '';
+                const isDecimalComma = ch === ',' && /\d/.test(prev) && /\d/.test(next);
+
+                if (parenDepth === 0 && !isDecimalComma && (ch === ',' || ch === ';' || ch === '\n')) {
+                    const seg = stripActivityTags(buf).replace(/^[-•*]\s*/, '').replace(/\s+/g, ' ').trim();
+                    if (seg) parts.push(seg);
+                    buf = '';
+                } else {
+                    buf += ch;
+                }
+            }
+            const tail = stripActivityTags(buf).replace(/^[-•*]\s*/, '').replace(/\s+/g, ' ').trim();
+            if (tail) parts.push(tail);
+            return parts;
+        }
+
+        function polishIndonesianActivity(raw, autoPolish = true) {
+            let text = stripActivityTags(raw).replace(/^[-•*]\s*/, '').trim();
+            if (!text) return '';
+
+            text = text.replace(/^\d{1,2}[.:]\d{2}\s*[-–]\s*\d{1,2}[.:]\d{2}\s*:?\s*/, '').trim();
+            text = text.replace(/[.!;,]+$/, '').trim();
+            if (!text) return '';
+
+            if (autoPolish) {
+                for (const [rx, rep] of PHRASE_FIXES) {
+                    text = text.replace(rx, rep);
+                }
+
+                text = text.replace(/[A-Za-zÀ-ÿ0-9]+/g, (word) => {
+                    const low = word.toLowerCase();
+                    if (TYPO_MAP.has(low)) {
+                        const fixed = TYPO_MAP.get(low);
+                        if (word === word.toUpperCase() && word.length > 2) return fixed.toUpperCase();
+                        return fixed;
+                    }
+                    if (ACRONYM_MAP.has(low)) return ACRONYM_MAP.get(low);
+                    return word;
+                });
+
+                text = text
+                    .replace(/\s+/g, ' ')
+                    .replace(/\s+([):.,])/g, '$1')
+                    .replace(/([(])\s+/g, '$1')
+                    .replace(/\bdi\s+(aula|kelas|ruang|sekolah|lapangan|kantor|lab|laboratorium|perpustakaan|masjid|mushola|musala|halaman)\b/gi, (_, p) => `di ${p.toLowerCase() === 'aula' ? 'Aula' : p.toLowerCase()}`)
+                    .trim();
+
+                for (const [rx, rep] of CLAUSE_PREFIX_RULES) {
+                    if (rx.test(text)) {
+                        text = text.replace(rx, rep);
+                        break;
+                    }
+                }
+
+                if (/^ishoma$/i.test(text)) {
+                    text = 'ISHOMA';
+                }
+
+                text = text.replace(/\b(ishoma|skp|wita|wib|wit|sop|ppdb|gtk|kbm|rpp|atp|pjok|tik|pdf|jpg|png|qr|lcd|tv|pc|aula)\b/gi, (m) => {
+                    return ACRONYM_MAP.get(m.toLowerCase()) || m;
+                });
+
+                text = text.charAt(0).toUpperCase() + text.slice(1);
+            } else {
+                text = text.replace(/\s+/g, ' ').trim();
+                text = text.charAt(0).toUpperCase() + text.slice(1);
+            }
+
+            if (!/[.!?]$/.test(text)) text += '.';
+            return text;
+        }
+
+        function isIshomaText(text) {
+            return /\b(ishoma|istirahat(?:\s+(?:dan\s+)?(?:makan|salat|sholat))?|makan\s+siang)\b/i.test(text);
+        }
+
+        function estimateActivityWeight(text) {
+            const low = String(text || '').toLowerCase();
+            if (/\b(ishoma|istirahat|makan siang)\b/.test(low)) return 1.0;
+            if (/\b(apel|doa|presensi|absen|pembukaan|penutupan|registrasi|check-in|check-out)\b/.test(low)) return 0.62;
+            if (/\b(penyiapan|persiapan|konfigurasi|pemasangan|pengamanan|perapian|pembersihan|kabel|briefing|pengecekan|pemeriksaan|pencetakan|pengiriman|pengunggahan|pengunduhan|dokumentasi|pengantaran|penjemputan)\b/.test(low)) return 0.90;
+            if (/\b(remedial|penuntasan|pembelajaran|belajar mengajar|kbm|mengajar|ujian|asesmen|finalisasi|rekapitulasi|leger|penyusunan|workshop|pelatihan|seminar|rapat|pembinaan|follow up|tindak lanjut)\b/.test(low)) {
+                if (/\b(remedial|penuntasan|belajar mengajar|kbm|ujian|asesmen|workshop|pelatihan|seminar)\b/.test(low)) return 2.1;
+                if (/\b(finalisasi|rekapitulasi|leger|penyusunan|rapat)\b/.test(low)) return 1.5;
+                return 1.15;
+            }
+            return 1.1;
+        }
+
+        function estimateMinutesForItem(text) {
+            const low = String(text || '').toLowerCase();
+            if (/\b(ishoma|istirahat|makan siang)\b/.test(low)) return 60;
+            if (/\b(apel|doa|presensi|absen|pembukaan|penutupan)\b/.test(low)) return 30;
+            if (/\b(penyiapan|persiapan|konfigurasi|pemasangan|pengamanan|perapian|pembersihan|briefing|pengecekan|dokumentasi)\b/.test(low)) return 60;
+            if (/\b(remedial|penuntasan|belajar mengajar|kbm|ujian|workshop|pelatihan)\b/.test(low)) return 120;
+            if (/\b(finalisasi|rekapitulasi|leger|penyusunan|rapat)\b/.test(low)) return 90;
+            return 60;
+        }
+
+        function formatMinsHHMM(totalMins) {
+            const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(totalMins)));
+            const h = String(Math.floor(clamped / 60)).padStart(2, '0');
+            const m = String(clamped % 60).padStart(2, '0');
+            return `${h}.${m}`;
+        }
+
+        function allocateSegmentTimes(items, segStart, segEnd) {
+            const count = items.length;
+            if (count === 0) return [];
+            if (count === 1) return [{ start: segStart, end: segEnd, text: items[0].text }];
+
+            const total = Math.max(count, segEnd - segStart);
+            const avg = total / count;
+            let step = 1;
+            if (total >= 150 && avg >= 45) step = 30;
+            else if (avg >= 20) step = 15;
+            else if (avg >= 10) step = 5;
+
+            const minDur = total >= count * step ? step : Math.max(1, Math.floor(total / count));
+            const weights = items.map((it) => it.weight);
+            const totalW = weights.reduce((s, w) => s + w, 0) || count;
+
+            const boundaries = [segStart];
+            let cumW = 0;
+            for (let i = 0; i < count - 1; i++) {
+                cumW += weights[i];
+                const ideal = segStart + (total * cumW) / totalW;
+                let rounded = step > 1 ? Math.round(ideal / step) * step : Math.round(ideal);
+                const minAllowed = boundaries[i] + minDur;
+                const maxAllowed = segEnd - minDur * (count - 1 - i);
+                if (rounded < minAllowed) rounded = minAllowed;
+                if (rounded > maxAllowed) rounded = maxAllowed;
+                boundaries.push(rounded);
+            }
+            boundaries.push(segEnd);
+
+            return items.map((it, idx) => ({
+                start: boundaries[idx],
+                end: boundaries[idx + 1],
+                text: it.text
+            }));
+        }
+
+        function buildSmartRundown(rawDesc, startMins, endMins, options = {}) {
+            const { autoPolish = true, autoIshoma = true } = options;
+            const rawItems = splitActivities(rawDesc);
+            if (rawItems.length === 0) return '';
+
+            const items = rawItems
+                .map((txt) => {
+                    const polished = polishIndonesianActivity(txt, autoPolish);
+                    return {
+                        text: polished,
+                        weight: estimateActivityWeight(polished),
+                        isIshoma: isIshomaText(polished)
+                    };
+                })
+                .filter((it) => it.text);
+
+            if (items.length === 0) return '';
+
+            const hasStart = typeof startMins === 'number' && !Number.isNaN(startMins);
+            const hasEnd = typeof endMins === 'number' && !Number.isNaN(endMins);
+            const ISHOMA_START = 12 * 60;
+            const ISHOMA_END = 13 * 60;
+
+            if (items.length === 1) {
+                const it = items[0];
+                if (hasStart && hasEnd && endMins > startMins) {
+                    return `- ${formatMinsHHMM(startMins)} - ${formatMinsHHMM(endMins)} : ${it.text}`;
+                }
+                if (hasStart) return `- ${formatMinsHHMM(startMins)} - selesai : ${it.text}`;
+                if (hasEnd) return `- s.d. ${formatMinsHHMM(endMins)} : ${it.text}`;
+                return `- ${it.text}`;
+            }
+
+            if (hasStart && hasEnd && endMins > startMins) {
+                const canPinIshoma = startMins <= ISHOMA_START - 30 && endMins >= ISHOMA_END + 15;
+                const existingIshomaIdx = items.findIndex((it) => it.isIshoma);
+                let schedule = [];
+
+                if (existingIshomaIdx >= 0 && canPinIshoma) {
+                    const before = items.slice(0, existingIshomaIdx);
+                    const ishomaItem = items[existingIshomaIdx];
+                    const after = items.slice(existingIshomaIdx + 1);
+                    if (before.length > 0 && after.length > 0) {
+                        schedule = schedule
+                            .concat(allocateSegmentTimes(before, startMins, ISHOMA_START))
+                            .concat([{ start: ISHOMA_START, end: ISHOMA_END, text: ishomaItem.text }])
+                            .concat(allocateSegmentTimes(after, ISHOMA_END, endMins));
+                    } else {
+                        schedule = allocateSegmentTimes(items, startMins, endMins);
+                    }
+                } else if (autoIshoma && existingIshomaIdx === -1 && canPinIshoma) {
+                    const morningDur = ISHOMA_START - startMins;
+                    const afternoonDur = endMins - ISHOMA_END;
+                    const targetRatio = morningDur / (morningDur + afternoonDur);
+                    const totalW = items.reduce((s, it) => s + it.weight, 0) || items.length;
+
+                    let bestSplit = 1;
+                    let bestDiff = Infinity;
+                    let cumW = 0;
+                    for (let i = 0; i < items.length - 1; i++) {
+                        cumW += items[i].weight;
+                        const diff = Math.abs(cumW / totalW - targetRatio);
+                        if (diff < bestDiff) {
+                            bestDiff = diff;
+                            bestSplit = i + 1;
+                        }
+                    }
+
+                    const morningItems = items.slice(0, bestSplit);
+                    const afternoonItems = items.slice(bestSplit);
+                    schedule = schedule
+                        .concat(allocateSegmentTimes(morningItems, startMins, ISHOMA_START))
+                        .concat([{ start: ISHOMA_START, end: ISHOMA_END, text: 'ISHOMA.' }])
+                        .concat(allocateSegmentTimes(afternoonItems, ISHOMA_END, endMins));
+                } else {
+                    schedule = allocateSegmentTimes(items, startMins, endMins);
+                }
+
+                return schedule
+                    .map((s) => `- ${formatMinsHHMM(s.start)} - ${formatMinsHHMM(s.end)} : ${s.text}`)
+                    .join('\n');
+            }
+
+            if (hasStart) {
+                let cursor = startMins;
+                let insertedIshoma = false;
+                const hasUserIshoma = items.some((it) => it.isIshoma);
+                const lines = [];
+                for (let i = 0; i < items.length; i++) {
+                    const it = items[i];
+                    if (autoIshoma && !hasUserIshoma && !insertedIshoma && cursor >= ISHOMA_START - 20 && cursor < ISHOMA_END && i > 0) {
+                        lines.push(`- ${formatMinsHHMM(ISHOMA_START)} - ${formatMinsHHMM(ISHOMA_END)} : ISHOMA.`);
+                        cursor = ISHOMA_END;
+                        insertedIshoma = true;
+                    }
+                    const dur = estimateMinutesForItem(it.text);
+                    const next = Math.min(23 * 60 + 59, cursor + dur);
+                    if (i === items.length - 1 && next <= cursor) {
+                        lines.push(`- ${formatMinsHHMM(cursor)} - selesai : ${it.text}`);
+                    } else {
+                        lines.push(`- ${formatMinsHHMM(cursor)} - ${formatMinsHHMM(next)} : ${it.text}`);
+                    }
+                    cursor = next;
+                }
+                return lines.join('\n');
+            }
+
+            if (hasEnd) {
+                let cursor = endMins;
+                const rev = [];
+                for (let i = items.length - 1; i >= 0; i--) {
+                    const it = items[i];
+                    const dur = estimateMinutesForItem(it.text);
+                    const prev = Math.max(0, cursor - dur);
+                    rev.unshift(`- ${formatMinsHHMM(prev)} - ${formatMinsHHMM(cursor)} : ${it.text}`);
+                    cursor = prev;
+                }
+                return rev.join('\n');
+            }
+
+            return items.map((it) => `- ${it.text}`).join('\n');
+        }
+
+        function formatRundownBlock(rundownText) {
+            const cleaned = String(rundownText || '').trim();
+            if (!cleaned) return 'Rundown Kegiatan:\n-';
+            if (/^rundown kegiatan\s*:/i.test(cleaned)) return cleaned;
+            return `Rundown Kegiatan:\n${cleaned}`;
+        }
+
+
+        function rundownToSingleParagraph(rundownText, fallbackRaw = '') {
+            const source = String(rundownText || fallbackRaw || '')
+                .replace(/\r\n/g, '\n')
+                .split('\n')
+                .map((l) => l.trim())
+                .filter((l) => l && !/^rundown kegiatan\s*:$/i.test(l));
+
+            const sentences = [];
+            for (const line of source) {
+                let cleaned = line
+                    .replace(/^[-•*]\s*/, '')
+                    .replace(/^\d{1,2}[.:]\d{2}\s*[-–]\s*(?:\d{1,2}[.:]\d{2}|selesai)\s*:\s*/i, '')
+                    .replace(/^s\.d\.\s*\d{1,2}[.:]\d{2}\s*:\s*/i, '')
+                    .trim();
+                cleaned = stripActivityTags(cleaned);
+                if (!cleaned) continue;
+                sentences.push(cleaned);
+            }
+
+            if (sentences.length === 0) return '';
+
+            // Skip standalone ISHOMA line in single-paragraph A3 summary unless it's the only item
+            const filtered = sentences.length > 1
+                ? sentences.filter((s) => !/^ishoma\.?$/i.test(s))
+                : sentences;
+            const finalList = filtered.length > 0 ? filtered : sentences;
+
+            return finalList
+                .map((s) => (/[.!?]$/.test(s) ? s : `${s}.`))
+                .join(' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function drawRundownTextArea(ctx, boxX, boxY, boxW, boxH, dateString, timeString, rundownText, mode = 'umum') {
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(boxX, boxY, boxW, boxH);
+
+            const isCompact = mode === 'nawan';
+            const padX = isCompact ? 38 : 50;
+            const padY = isCompact ? 26 : 48;
+            const innerX = boxX + padX;
+            const innerW = boxW - padX * 2;
+            const paragraph = rundownToSingleParagraph(rundownText);
+
+            ctx.textBaseline = 'top';
+            let cursorY = boxY + padY;
+
+            const dateSize = isCompact ? 30 : 44;
+            const timeSize = isCompact ? 24 : 33;
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `bold ${dateSize}px "Poppins", "Segoe UI", sans-serif`;
+            ctx.fillText(dateString, innerX, cursorY);
+            cursorY += Math.round(dateSize * 1.24);
+
+            ctx.fillStyle = '#334155';
+            ctx.font = `600 ${timeSize}px "Poppins", "Segoe UI", sans-serif`;
+            ctx.fillText(timeString, innerX, cursorY);
+            cursorY += Math.round(timeSize * 1.42);
+
+            if (!paragraph) {
+                ctx.textBaseline = 'alphabetic';
+                return;
+            }
+
+            const availH = Math.max(24, boxY + boxH - (isCompact ? 16 : 28) - cursorY);
+            const startFont = isCompact ? 24 : 34;
+            const minFont = isCompact ? 14 : 18;
+            let chosenFont = minFont;
+            let chosenLH = Math.round(minFont * 1.38);
+            let lines = [];
+
+            ctx.fillStyle = '#1e293b';
+            for (let fs = startFont; fs >= minFont; fs -= 1) {
+                ctx.font = `${fs}px "Poppins", "Segoe UI", sans-serif`;
+                const lh = Math.round(fs * (isCompact ? 1.32 : 1.42));
+                const wrapped = wrapParagraphs(ctx, paragraph, innerW);
+                chosenFont = fs;
+                chosenLH = lh;
+                lines = wrapped;
+                if (wrapped.length * lh <= availH) break;
+            }
+
+            const maxLines = Math.max(1, Math.floor(availH / chosenLH));
+            const linesToDraw = lines.slice(0, maxLines);
+            if (lines.length > maxLines) {
+                linesToDraw[maxLines - 1] = `${linesToDraw[maxLines - 1].slice(0, -1)}…`;
+            }
+
+            ctx.font = `${chosenFont}px "Poppins", "Segoe UI", sans-serif`;
+            for (const ln of linesToDraw) {
+                if (ln) ctx.fillText(ln, innerX, cursorY);
+                cursorY += chosenLH;
+            }
+            ctx.textBaseline = 'alphabetic';
+        }
+
         // ====== Modal Confirmation ======
-        function askUserConfirmation(dateString, timeString, photoCount, descText) {
+        function askUserConfirmation(dateString, timeString, photoCount, rawDesc, startMins, endMins) {
             return new Promise((resolve) => {
                 dom.confDate.textContent = dateString;
                 dom.confTime.textContent = timeString;
                 dom.confCount.textContent = `${photoCount} foto`;
 
-                const trimmed = (descText || '').trim();
-                dom.confDescRow.style.display = 'block';
-                dom.confDesc.textContent = trimmed
-                    ? (trimmed.length > 140 ? `${trimmed.slice(0, 140)}…` : trimmed)
-                    : '(Tanpa deskripsi)';
+                const regenerate = () => {
+                    const generated = buildSmartRundown(rawDesc, startMins, endMins, {
+                        autoPolish: dom.optAutoPolish.checked,
+                        autoIshoma: dom.optAutoIshoma.checked
+                    });
+                    dom.confRundown.value = generated || '';
+                };
 
+                regenerate();
                 dom.modalOverlay.classList.add('show');
                 dom.btnConfProceed.focus();
 
                 let settled = false;
-                const finish = (result) => {
+                const finish = (confirmed) => {
                     if (settled) return;
                     settled = true;
                     dom.modalOverlay.classList.remove('show');
                     dom.modalOverlay.removeEventListener('click', onBackdrop);
                     document.removeEventListener('keydown', onKeyDown);
-                    resolve(result);
+                    dom.optAutoPolish.onchange = null;
+                    dom.optAutoIshoma.onchange = null;
+                    dom.btnRegenRundown.onclick = null;
+                    resolve(confirmed ? dom.confRundown.value.trim() : null);
                 };
 
                 const onBackdrop = (e) => {
@@ -2026,9 +2674,19 @@
                 };
                 const onKeyDown = (e) => {
                     if (e.key === 'Escape') finish(false);
-                    if (e.key === 'Enter' && document.activeElement !== dom.btnConfCancel) finish(true);
+                    if (
+                        e.key === 'Enter' &&
+                        document.activeElement !== dom.btnConfCancel &&
+                        document.activeElement !== dom.confRundown &&
+                        document.activeElement !== dom.btnRegenRundown
+                    ) {
+                        finish(true);
+                    }
                 };
 
+                dom.optAutoPolish.onchange = regenerate;
+                dom.optAutoIshoma.onchange = regenerate;
+                dom.btnRegenRundown.onclick = regenerate;
                 dom.btnConfProceed.onclick = () => finish(true);
                 dom.btnConfCancel.onclick = () => finish(false);
                 dom.modalOverlay.addEventListener('click', onBackdrop);
@@ -2571,53 +3229,9 @@
                     currentY += h + paddingGap;
                 }
 
-                // MENGGAMBAR KOTAK TEKS (Ukuran 10%)
-                ctx.fillStyle = '#f8fafc';
-                ctx.fillRect(MARGIN, startY + photoAreaHeight, CONTENT_WIDTH, textAreaHeight);
-
-                const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-                const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
                 const d = new Date(parseInt(dateData.year, 10), parseInt(dateData.month, 10) - 1, parseInt(dateData.day, 10));
-                const dateString = `${days[d.getDay()]}, ${dateData.day} ${months[d.getMonth()]} ${dateData.year}`;
-
-                const paddingX = MARGIN + 40;
-                const maxWidth = CONTENT_WIDTH - 80;
-                let textY = startY + photoAreaHeight + 40;
-
-                ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 32px "Poppins", "Segoe UI", sans-serif';
-                ctx.fillText(dateString, paddingX, textY);
-
-                textY += 40;
-                ctx.fillStyle = '#334155';
-                ctx.font = '600 28px "Poppins", "Segoe UI", sans-serif';
-                ctx.fillText(timeString, paddingX, textY);
-
-                textY += 42;
-                const remainingHeight = Math.max(24, (startY + AVAILABLE_HEIGHT) - 14 - textY);
-                let descFontSize = 28;
-                let lineHeight = 36;
-                let wrappedLines = [];
-
-                ctx.fillStyle = '#1e293b';
-                while (descFontSize >= 16) {
-                    ctx.font = `${descFontSize}px "Poppins", "Segoe UI", sans-serif`;
-                    lineHeight = Math.round(descFontSize * 1.28);
-                    wrappedLines = wrapParagraphs(ctx, description, maxWidth);
-                    if (wrappedLines.length * lineHeight <= remainingHeight) break;
-                    descFontSize -= 2;
-                }
-
-                const maxLines = Math.max(1, Math.floor(remainingHeight / lineHeight));
-                const linesToDraw = wrappedLines.slice(0, maxLines);
-                if (wrappedLines.length > maxLines) {
-                    linesToDraw[maxLines - 1] = `${linesToDraw[maxLines - 1].slice(0, -1)}…`;
-                }
-
-                for (const ln of linesToDraw) {
-                    if (ln) ctx.fillText(ln, paddingX, textY);
-                    textY += lineHeight;
-                }
+                const dateString = `${DAY_NAMES_ID[d.getDay()]}, ${dateData.day} ${MONTH_NAMES_ID[d.getMonth()]} ${dateData.year}`;
+                drawRundownTextArea(ctx, MARGIN, startY + photoAreaHeight, CONTENT_WIDTH, textAreaHeight, dateString, timeString, description, 'nawan');
 
                 // Adaptive JPEG quality for slow connections
                 const jpegQuality = isSlowConnection() ? 0.68 : 0.78;
@@ -2854,9 +3468,29 @@
                 xhr.send(formData);
             });
 
+            const findExistingUploadedFile = async () => {
+                try {
+                    const q = `name='${escapeDriveQuery(filename)}' and '${escapeDriveQuery(folderId)}' in parents and trashed=false`;
+                    const check = await fetchDriveJson(
+                        `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)&pageSize=1`,
+                        {},
+                        'Memeriksa status unggahan A3'
+                    );
+                    return (check.files && check.files.length > 0) ? check.files[0] : null;
+                } catch (err) {
+                    if (err instanceof AuthExpiredError) throw err;
+                    return null;
+                }
+            };
+
             return (async () => {
                 let lastErr = null;
                 for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+                    if (attempt > 1) {
+                        // Ensure retry never creates a duplicate A3 JPG if previous attempt actually finished on Drive
+                        const existing = await findExistingUploadedFile();
+                        if (existing && existing.id) return existing;
+                    }
                     try {
                         return await uploadOnce();
                     } catch (err) {
@@ -2865,7 +3499,7 @@
                         lastErr = err;
                         if (attempt < MAX_RETRIES) {
                             const backoff = Math.min(9000, 1200 * Math.pow(2, attempt - 1));
-                            logStatus(`Unggahan lambat/terputus, mengulang (${attempt + 1}/${MAX_RETRIES})`, { loading: true, progress: 55 });
+                            logStatus(`Unggahan lambat/terputus, memeriksa & mengulang (${attempt + 1}/${MAX_RETRIES})`, { loading: true, progress: 55 });
                             await sleep(backoff);
                         }
                     }
@@ -2886,7 +3520,7 @@
             const linkBulan = `https://drive.google.com/drive/folders/${folderIdBulan}`;
             const linkHari = `https://drive.google.com/drive/folders/${folderIdHari}`;
 
-            const newEntry = `=================================\nWaktu: ${timeString}\nDeskripsi:\n${desc}`;
+            const newEntry = `=================================\nWaktu: ${timeString}\n${formatRundownBlock(desc)}`;
             const linkText = `\n\n---------------------------------\n[ TAUTAN FOLDER DRIVE ]\n📁 Folder Bulan:\n${linkBulan}\n\n📁 Folder Hari:\n${linkHari}`;
 
             if (searchRes.files && searchRes.files.length > 0) {
@@ -2926,7 +3560,9 @@
                     throw new Error(`Gagal memperbarui file rekap (HTTP ${patchRes.status}).`);
                 }
             } else {
-                const initialContent = `REKAPITULASI DESKRIPSI KEGIATAN\nTanggal: ${dateData.day}-${dateData.month}-${dateData.year}\n\n${newEntry}${linkText}`;
+                const parsedHeaderDate = new Date(parseInt(dateData.year, 10), parseInt(dateData.month, 10) - 1, parseInt(dateData.day, 10));
+                const dayNameHeader = DAY_NAMES_ID[parsedHeaderDate.getDay()];
+                const initialContent = `REKAPITULASI DESKRIPSI KEGIATAN\nTanggal: ${dayNameHeader}, ${dateData.day}-${dateData.month}-${dateData.year}\n${newEntry}${linkText}`;
                 const metadata = { name: txtFilename, parents: [folderIdHari], mimeType: 'text/plain' };
                 const formData = new FormData();
                 formData.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
@@ -2956,22 +3592,46 @@
 
             const { idBulan, idHari } = await resolveReportFolders(prepared.targetDate);
 
-            setUploadButtonState(true, 'Mengunggah Laporan...');
-            logStatus(`Mengunggah laporan (${formatBytes(prepared.blob.size)})`, { loading: true, progress: 50 });
+            if (!prepared.imageUploaded) {
+                setUploadButtonState(true, 'Mengunggah Laporan...');
+                logStatus(`Mengunggah laporan (${formatBytes(prepared.blob.size)})`, { loading: true, progress: 50 });
 
-            try {
-                await uploadBlobWithProgress(prepared.blob, prepared.filename, idHari, (ratio) => {
-                    const pct = Math.round(50 + ratio * 36);
-                    dom.progressFill.style.width = `${pct}%`;
-                    dom.status.textContent = `Mengunggah laporan A3 (${Math.round(ratio * 100)}%)`;
-                });
-            } catch (err) {
-                if (!retriedFolder && (err.status === 404 || err.status === 403)) {
-                    folderCache = {};
-                    saveFolderCache();
-                    return executePreparedUpload(prepared, true);
+                try {
+                    const existingCheckQ = `name='${escapeDriveQuery(prepared.filename)}' and '${escapeDriveQuery(idHari)}' in parents and trashed=false`;
+                    let uploadedMeta = null;
+                    if (prepared.uploadAttempted) {
+                        try {
+                            const checkRes = await fetchDriveJson(
+                                `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(existingCheckQ)}&fields=files(id,name)&pageSize=1`,
+                                {},
+                                'Memeriksa file A3 sebelumnya'
+                            );
+                            if (checkRes.files && checkRes.files.length > 0) {
+                                uploadedMeta = checkRes.files[0];
+                            }
+                        } catch (chkErr) {
+                            if (chkErr instanceof AuthExpiredError) throw chkErr;
+                        }
+                    }
+
+                    if (!uploadedMeta) {
+                        prepared.uploadAttempted = true;
+                        uploadedMeta = await uploadBlobWithProgress(prepared.blob, prepared.filename, idHari, (ratio) => {
+                            const pct = Math.round(50 + ratio * 36);
+                            dom.progressFill.style.width = `${pct}%`;
+                            dom.status.textContent = `Mengunggah laporan A3 (${Math.round(ratio * 100)}%)`;
+                        });
+                    }
+                    prepared.imageUploaded = true;
+                    prepared.uploadedImageId = uploadedMeta && uploadedMeta.id ? uploadedMeta.id : null;
+                } catch (err) {
+                    if (!retriedFolder && (err.status === 404 || err.status === 403)) {
+                        folderCache = {};
+                        saveFolderCache();
+                        return executePreparedUpload(prepared, true);
+                    }
+                    throw err;
                 }
-                throw err;
             }
 
             setUploadButtonState(true, 'Menyimpan Rekap Teks...');
@@ -3189,18 +3849,23 @@
                 const parsedDate = new Date(parseInt(targetDate.year, 10), parseInt(targetDate.month, 10) - 1, parseInt(targetDate.day, 10));
                 const displayDate = `${daysArr[parsedDate.getDay()]}, ${targetDate.day} ${monthsArr[parsedDate.getMonth()]} ${targetDate.year}`;
 
+                if (!startTimeStr) startMins = null;
+                if (!endTimeStr) endMins = null;
+
                 logStatus('Menunggu konfirmasi Anda...');
-                const userConfirmed = await askUserConfirmation(displayDate, timeString, filesToRender.length, desc);
-                if (!userConfirmed) {
+                const confirmedRundown = await askUserConfirmation(displayDate, timeString, filesToRender.length, desc, startMins, endMins);
+                if (confirmedRundown === null) {
                     logStatus('Proses dibatalkan oleh pengguna.');
                     return;
                 }
+
+                const finalDesc = confirmedRundown || buildSmartRundown(desc, startMins, endMins, { autoPolish: true, autoIshoma: true });
 
                 setUploadButtonState(true, 'Menyusun Laporan A3...');
                 logStatus('Menyusun kolase laporan A3...', { loading: true, progress: 18 });
                 await yieldFrame();
 
-                const reportBlob = await createReportImage(filesToRender, desc, targetDate, timeString);
+                const reportBlob = await createReportImage(filesToRender, finalDesc, targetDate, timeString);
                 const imgFilename = `Laporan_${targetDate.year}${targetDate.month}${targetDate.day}_${Date.now()}.jpg`;
 
                 lastPreparedReport = {
@@ -3208,7 +3873,7 @@
                     filename: imgFilename,
                     targetDate,
                     timeString,
-                    desc
+                    desc: finalDesc
                 };
 
                 await executePreparedUpload(lastPreparedReport);
